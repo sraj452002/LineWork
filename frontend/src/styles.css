@@ -5375,3 +5375,105 @@ body{background:radial-gradient(1100px 620px at 8% -10%,color-mix(in srgb,var(--
 .ms-app1 .btn{padding:5px 12px;font-size:12.5px}
 .ms-letter{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .ms-letter pre,.ms-letterbox{margin:0;width:100%;white-space:pre-wrap;font:13px/1.55 var(--ui);padding:12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent);max-height:320px;overflow:auto}
+
+/* ---- On every page: back, the menu panel, light / dark (Home.jsx) ---- */
+.pg-ctl{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--hair);box-shadow:var(--shadow-sm);flex:none}
+.pg-btn{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:9px;background:none;color:var(--ink2);cursor:pointer;transition:background .12s,color .12s}
+.pg-btn:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.pg-btn:disabled{opacity:.35;cursor:default}
+.pg-btn[aria-pressed="true"]{color:var(--ink)}
+.pg-btn svg{width:17px;height:17px}
+.topbar .pg-ctl{margin-right:8px}
+.rs-bar .pg-ctl{margin-right:6px}
+.as-top .pg-ctl{margin-right:4px}
+
+/* ---- Tools: a card is the tool's button plus How to use; one icon style everywhere (a gradient tile, a white glyph) ---- */
+.tool-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;cursor:default}
+.tool-go{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px 10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:14px 14px 0 0}
+.tool-go:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.tool-go span{display:flex;flex-direction:column;gap:3px;min-width:0;padding-right:44px}
+.tool-how{align-self:flex-start;margin:0 0 10px 72px;padding:3px 10px;border:1px solid var(--hair);border-radius:999px;background:none;color:var(--ink2);font:600 11.5px var(--ui);cursor:pointer}
+.tool-how:hover{color:var(--ink);border-color:var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.tool-card .tool-view{position:absolute;top:14px;right:14px}
+.t-arch,.t-ai{--tone:#4f7cf7}.t-flow,.t-seq{--tone:#0ea58f}.t-board{--tone:#f08a24}.t-erd,.t-sql,.t-live{--tone:#0b8bd6}
+.t-doc{--tone:#16a34a}.t-sheet,.t-csv{--tone:#14a37f}.t-auto,.t-zip{--tone:#7c5cf6}.t-rev{--tone:#e5484d}
+.t-code,.t-term,.t-py,.t-node,.t-viz{--tone:#334155}.t-course{--tone:#a855f7}
+.tool-ico{background:linear-gradient(140deg,color-mix(in srgb,var(--tone,#4f7cf7) 70%,#fff),var(--tone,#4f7cf7))!important;color:#fff!important;box-shadow:0 8px 18px -10px color-mix(in srgb,var(--tone,#4f7cf7) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+.tool-ico svg{stroke:#fff;color:#fff}
+.tcat svg{color:var(--tone,var(--ink2))}
+/* How to use */
+.howto{width:min(520px,94vw);padding:0;overflow:hidden}
+.howto header{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--hair);background:linear-gradient(90deg,color-mix(in srgb,#7c5cf6 10%,var(--surface)),var(--surface))}
+.howto header h3{flex:1;margin:0;font-size:16px}
+.howto-badge{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(140deg,#a78bfa,#7c5cf6);color:#fff;font-weight:800}
+.howto ol{list-style:none;margin:0;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.howto ol li{display:flex;gap:12px;align-items:flex-start;line-height:1.5}
+.howto ol i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,#7c5cf6 14%,transparent);color:#5b3fd1;font:700 12px var(--ui);font-style:normal}
+.howto-tips{margin:0 18px 14px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#f5a623 10%,transparent);font-size:13px}
+.howto-tips ul{margin:6px 0 0;padding-left:18px}
+.howto footer{display:flex;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--hair)}
+/* page controls: the icons are line drawings */
+.pg-btn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* templates: the tool's tile in the same gradient style as everywhere else */
+.tpl-starter .tpl-marks .tpl-ic{width:40px;height:40px;border-radius:12px;background:linear-gradient(140deg,color-mix(in srgb,var(--tone,#4f7cf7) 70%,#fff),var(--tone,#4f7cf7));box-shadow:0 8px 18px -10px color-mix(in srgb,var(--tone,#4f7cf7) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+.tpl-starter .tpl-marks .tpl-ic svg{width:20px;height:20px;stroke:#fff}
+.tpl-diagrams{--tone:#4f7cf7}.tpl-docs{--tone:#16a34a}.tpl-sheets{--tone:#14a37f}.tpl-databases{--tone:#0b8bd6}.tpl-code{--tone:#334155}.tpl-courses{--tone:#a855f7}
+
+/* ---- The owner's phone app (MobileOwner.jsx): a top bar, the tab's page, four tabs at the bottom ---- */
+.mo{--mo-acc:#8B7CF6;height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto;width:100%}
+.mo-bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;flex:none}
+.mo-bar h1{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-logo img{width:32px;height:32px;border-radius:10px;display:block;box-shadow:0 2px 10px rgb(0 0 0 / .25)}
+.mo-ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--ink);display:grid;place-items:center;flex:none;cursor:pointer}
+.mo-ib.on{color:var(--mo-acc);border-color:color-mix(in srgb,var(--mo-acc) 45%,var(--line))}
+.mo-ib:disabled{opacity:.6}
+.mo-me{font-weight:700;background:linear-gradient(135deg,#7C6CF2,#3FA7D6);color:#fff;border:0}
+.mo-main{flex:1;min-height:0;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.mo-main.mo-nemo{padding:0}
+.mo-main.mo-nemo .as.compact{flex:1;min-height:0;height:auto}
+.mo-main.mo-run{padding:0}
+.mo-runhub{flex:1;min-height:0;display:flex;flex-direction:column}
+.mo-runhub > *{flex:1;min-height:0}
+.mo-tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);padding:6px 6px calc(env(safe-area-inset-bottom,0px) + 6px)}
+.mo-tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border:0;background:none;color:var(--ink2);font:inherit;font-size:11.5px;font-weight:600;border-radius:12px;cursor:pointer}
+.mo-tabs button svg{transition:transform .2s}
+.mo-tabs button.on{color:var(--mo-acc)}
+.mo-tabs button.on svg{transform:translateY(-1px) scale(1.08)}
+.mo-tabs button.on::before{content:"";position:absolute;top:2px;width:44px;height:30px;border-radius:15px;background:color-mix(in srgb,var(--mo-acc) 16%,transparent);z-index:-1}
+.mo-dot{position:absolute;top:4px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#F05454;box-shadow:0 0 0 2px var(--surface)}
+.mo-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mo-stats > *{display:flex;flex-direction:column;gap:2px;padding:14px 12px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink);font:inherit;text-align:left}
+.mo-stats b{font-size:24px;font-weight:700}.mo-stats b.ok{color:#3BB273}.mo-stats b.bad{color:#F05454}
+.mo-stats small{color:var(--ink2);font-size:12px}
+.mo-tip{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--mo-acc) 50%,var(--line));background:color-mix(in srgb,var(--mo-acc) 8%,transparent);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mo-tip span{display:flex;flex-direction:column}.mo-tip small{color:var(--ink2)}
+.mo-run{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;animation:pl-rise .35s both;cursor:pointer}
+.mo-run > i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ink2) 18%,transparent);color:var(--ink2)}
+.mo-run.s-success > i{background:color-mix(in srgb,#3BB273 18%,transparent);color:#3BB273}
+.mo-run.s-error > i{background:color-mix(in srgb,#F05454 18%,transparent);color:#F05454}
+.mo-run.s-running > i{background:color-mix(in srgb,var(--mo-acc) 18%,transparent);color:var(--mo-acc)}
+.mo-run em{font-style:normal;color:var(--ink2);font-size:20px}
+.mo-need{border-radius:18px;border:1px solid color-mix(in srgb,#F0A64A 50%,var(--line));background:color-mix(in srgb,#F0A64A 8%,var(--surface));padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mo-need header{display:flex;gap:8px;align-items:center}
+.mo-need .ms-wait{margin:0;border:0;padding:0;background:none}
+.mo-need textarea,.mo-need input{width:100%;box-sizing:border-box}
+.mo-need .ms-input{max-height:180px;overflow:auto;font-size:12px}
+.mo-sheet{display:flex;flex-direction:column;gap:12px}
+.mo-status{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid var(--line)}
+.mo-status span{display:flex;flex-direction:column}.mo-status small{color:var(--ink2)}
+.mo-status.s-success{color:#3BB273;background:color-mix(in srgb,#3BB273 10%,transparent)}
+.mo-status.s-error{color:#F05454;background:color-mix(in srgb,#F05454 10%,transparent)}
+.mo-status b{color:var(--ink)}
+.mo-sheet .rv-result{display:flex;flex-direction:column;gap:12px}
+.mo-sheet .rv-res{overflow:hidden}
+.mo-sheet pre{white-space:pre-wrap;word-break:break-word}
+.mo-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.mo-chips button{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.mo-chips button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mo-chips b{opacity:.6;font-weight:600;margin-left:4px}
+.mo-kind{font-style:normal;font-weight:700}
+.mo-main.mo-files:has(.mo-file){padding:0}
+.mo-file{flex:1;min-height:0;display:flex;flex-direction:column}
+.mo-file > *{flex:1;min-height:0}
+.m-rows .mo-run + .mo-run{box-shadow:inset 0 1px 0 var(--glassLine)}
+.mo .mo-stats > *,.mo .mo-status{border-color:var(--glassLine);background:var(--glass)}

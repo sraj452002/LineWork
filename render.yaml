@@ -25,3 +25,21 @@ services:
       # Encrypts workflow credentials; Render makes a random one once.
       - key: FLOW_SECRET
         generateValue: true
+      # Keeping the data: a Postgres connection string (Neon / Supabase free), or Google Drive below.
+      - key: DATABASE_URL
+        sync: false
+      - key: GOOGLE_DRIVE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_DRIVE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_DRIVE_REFRESH_TOKEN
+        sync: false
+      # One user only: you (sign in with these; nobody can sign up).
+      - key: OWNER_EMAIL
+        sync: false
+      - key: OWNER_PASSWORD
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_FROM
+        sync: false

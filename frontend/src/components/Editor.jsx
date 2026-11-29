@@ -9,6 +9,7 @@ import WordDoc from './WordDoc.jsx';
 import Canvas from './Canvas.jsx';
 import { ThemeButton, useUI } from './ui.jsx';
 import Loading from './Loading.jsx';
+import { HowToButton, HowToDialog } from './HowTo.jsx';
 
 // The code editor (Monaco) is large, so it loads the first time the Code view opens.
 const CodeWorkspace = lazy(() => import('./CodeWorkspace.jsx'));
@@ -42,6 +43,7 @@ const VIEWS = [
 export default function Editor({ file, files, update, saveState, onBack, onRename, onDuplicate, onDelete, onGuide, onShare, onHistory, duplicateLabel = 'Duplicate file' }) {
   const { popup, ask, toast } = useUI();
   const history = useRef(new Map()).current;
+  const [howto, setHowto] = useState(false);
   const [isNarrow, setNarrow] = useState(narrow);
   const [aiOpen, setAiOpenState] = useState(aiPref);
   const setAiOpen = useCallback(v => { setAiOpenState(v); try { localStorage.setItem(AI_KEY, v ? '1' : '0'); } catch (e) {} }, []);
@@ -165,6 +167,7 @@ export default function Editor({ file, files, update, saveState, onBack, onRenam
 
   return (
     <section className="screen">
+      {howto && <HowToDialog topic={view} onClose={() => setHowto(false)} />}
       <div className="bar">
         <button className="btn" onClick={onBack} aria-label="Back to files">Files</button>
         <input className="ftitle" aria-label="File name" maxLength={120} value={file.title}
@@ -185,6 +188,7 @@ export default function Editor({ file, files, update, saveState, onBack, onRenam
             {aiOpen ? 'Close' : 'AI Chat'}
           </button>
         )}
+        <HowToButton onClick={() => setHowto(true)} label="How to use this view" />
         <ThemeButton />
         <button className="btn" aria-haspopup="menu" onClick={e => exportMenu(e.currentTarget)}>Export</button>
         <button className="btn" aria-haspopup="menu" aria-label="More actions" onClick={e => popup(e.currentTarget, [

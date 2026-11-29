@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react';
 import Login from './Login.jsx';
 import { AppRunner } from './Apps.jsx';
-import { useUI } from './ui.jsx';
 import { signOut, startSession } from '../lib/auth.js';
-import { listFiles } from '../lib/cloud.js';
-import { livePages, publishedApps } from '../lib/apps.js';
 import { AppIcon } from './AppIcon.jsx';
 import { api, asUser, serverInfo } from '../lib/backend.js';
 import Assistant from './Assistant.jsx';
+import MobileOwner from './MobileOwner.jsx';
 
-/* WorkLine Apps (/mobile): the end user's phone app. Two things only: the published workflows (those
-   published as apps, Home → Apps, run with a form; and those published as web apps, opened here), and
-   chat with AI. Nothing to edit, nothing about nodes. The list reloads whenever the app comes back.
-   It installs as an app (a PWA: /mobile.webmanifest and /sw.js), and the Android app (mobile/, made
-   with Capacitor) opens this same page. */
+/* The phone apps. /run: the end users' app (the published workflows and pages, run with a form; no
+   sign-in). /mobile: your own WorkLine on the phone, after signing in (MobileOwner.jsx): run workflows and
+   see their results, Nemo and Missions, your files, and notifications. Both install as an app (a PWA:
+   /mobile.webmanifest, /run.webmanifest and /sw.js), and the Android app (mobile/, made with Capacitor)
+   opens /mobile. */
 
 export const isMobileShell = () => /^\/(mobile|run)\/?$/.test(location.pathname);
 // /run: the end users' app. The server's public apps (STORE_OWNER's published workflows), no sign-in.
@@ -121,7 +119,7 @@ function StoreApp() {
   return list;
 }
 
-// The account owner's own view (/mobile): their published workflows, and AI chat.
+// The account owner's own view (/mobile, and the Android app): their whole WorkLine (MobileOwner.jsx).
 function OwnerApp() {
   // undefined while checking; null when nobody is signed in.
   const [session, setSession] = useState(undefined);
@@ -140,7 +138,7 @@ function OwnerApp() {
       <button className="btn primary m-wide" onClick={async () => { await signOut(session.mode); setSession(null); }}>Sign in</button>
     </div>
   );
-  return <AppsHome session={session} onSignOut={async () => { await signOut('cloud'); setSession(null); }} />;
+  return <MobileOwner session={session} onSignOut={async () => { await signOut('cloud'); setSession(null); }} />;
 }
 
 // Small line icons, drawn in the text colour.
@@ -216,62 +214,3 @@ function Sections({ tab, setTab, apps, pages, chat }) {
     </div>
   );
 }
-
-// The end user's app: two tabs, run a published workflow, or chat with AI. Nothing else.
-function AppsHome({ session, onSignOut }) {
-  const { ask } = useUI();
-  const [tab, setTab] = useState('run');
-  const [files, setFiles] = useState(null), [error, setError] = useState(null), [busy, setBusy] = useState(false);
-  const [openId, setOpenId] = useState(null), [server, setServer] = useState(undefined);
-  const [install, setInstall] = useState(null);
-  const load = () => { setBusy(true); setError(null); listFiles().then(f => { setFiles(f); setBusy(false); }, e => { setError(e.message || 'Couldn’t load your workflows.'); setBusy(false); }); };
-  // Back in the app (from another app, or the phone woke up): the list again, so what was just published shows.
-  useEffect(() => {
-    let last = Date.now();
-    const again = () => { if (document.visibilityState === 'visible' && Date.now() - last > 3000) { last = Date.now(); load(); } };
-    document.addEventListener('visibilitychange', again); addEventListener('focus', again);
-    return () => { document.removeEventListener('visibilitychange', again); removeEventListener('focus', again); };
-  }, []);
-  useEffect(() => {
-    load();
-    serverInfo().then(i => setServer(!!(i && (i.features || []).includes('flows'))));
-    const keep = e => { e.preventDefault(); setInstall(e); };
-    addEventListener('beforeinstallprompt', keep);
-    return () => removeEventListener('beforeinstallprompt', keep);
-  }, []);
-  const apps = files ? publishedApps(files) : [];
-  const pages = files ? livePages(files) : [];
-  const open = apps.find(f => f.id === openId);
-  const [page, setPage] = useState(null);
-  const [kind, setKind] = useState('workflows'); // workflows | pages | chat (Nemo)
-  const out = async () => { if (await ask({ title: 'Sign out?', text: 'You can sign in again any time.', input: false, ok: 'Sign out' })) onSignOut(); };
-  // A web app opens here, full screen, with a way back.
-  if (page) return (
-    <div className="m-page-view">
-      <div className="m-page-bar"><button className="btn" onClick={() => setPage(null)}>← Pages</button><b>{page.title}</b></div>
-      <iframe title={page.title} src={page.url} credentialless="" />
-    </div>
-  );
-  return (
-    <div className="m-app-shell">
-      <div className="m-shell">
-        {open && tab === 'run' ? <div className="m-run"><AppRunner file={open} server={server} onBack={() => setOpenId(null)} /></div> : (<>
-          <MobileBar user={session.server ? null : session.user} onSignOut={out} onRefresh={kind !== 'chat' ? load : null} busy={busy} title={kind === 'chat' ? 'Nemo' : kind === 'pages' ? 'Pages' : 'Workflows'}
-            hello={`${greeting()}${session.user.name ? `, ${session.user.name.split(' ')[0]}` : ''}`} />
-          {install && <button className="btn primary m-wide m-install" onClick={async () => { install.prompt(); await install.userChoice.catch(() => {}); setInstall(null); }}>⬇ Install WorkLine Apps</button>}
-          <Sections tab={kind} setTab={setKind} apps={apps.length} pages={pages.length} chat />
-          {kind !== 'chat' ? (<>
-            {error && <p className="m-note err">{error} <button className="link" onClick={load}>Try again</button></p>}
-            {!files && !error && <Skeleton />}
-            {files && (!apps.length && !pages.length ? <Empty>No published workflows yet. On WorkLine, open a workflow and press <b>Publish</b>: it shows up here.</Empty>
-              : kind === 'pages' ? (!pages.length ? <Empty text="No pages yet. A workflow with a Page trigger, published as a web app, shows up here." />
-                : <Workflows kind="page" items={pages.map(p => ({ key: p.id, name: p.title, description: p.description, icon: p.icon, tone: 'sky', web: true, label: `Open ${p.title}`, onClick: () => setPage(p) }))} />)
-              : !apps.length ? <Empty text="No workflows yet. Publish a workflow as an app and it shows up here." />
-              : <Workflows items={apps.map(f => ({ key: f.id, ...f.flow.app, label: `Run ${f.flow.app.name}`, onClick: () => setOpenId(f.id) }))} />)}
-          </>) : <Assistant compact user={session.user} />}
-        </>)}
-      </div>
-    </div>
-  );
-}
-

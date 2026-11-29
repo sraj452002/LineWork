@@ -53,7 +53,7 @@ jobs:
           gh release delete android-latest --yes --cleanup-tag || true
           gh release create android-latest WorkLine-Apps.apk --target "$GITHUB_SHA" --prerelease \
             --title "WorkLine Apps for Android (latest)" \
-            --notes "Install WorkLine-Apps.apk on an Android phone (allow installs from this browser when asked). It opens your WorkLine site's /mobile page: your published workflows, ready to run. Built from $GITHUB_SHA."
+            --notes "Install WorkLine-Apps.apk on an Android phone (allow installs from this browser when asked). It opens your WorkLine (/mobile): sign in, run workflows and see their results, Nemo and Missions, your files, and notifications. Built from $GITHUB_SHA."
       - name: Keep it on the android-apk branch too
         env:
           GH_TOKEN: ${{ github.token }}
