@@ -5353,3 +5353,25 @@ body{background:radial-gradient(1100px 620px at 8% -10%,color-mix(in srgb,var(--
 .ms-mem small{color:var(--ink2);font-size:12px}
 .ms-mem .as-del{opacity:1}
 @media (max-width:860px){.ms-cols{grid-template-columns:1fr}.ms-top{flex-direction:column}}
+/* Apply for jobs (Missions.jsx) */
+.ms-topacts{display:flex;gap:8px;flex-wrap:wrap}
+.ms-jobs p{margin:0;font-size:13px;line-height:1.5}
+.ms-f input{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.ms-f.small{flex:0 0 120px;min-width:100px}
+.ms-drop{position:relative;display:flex;align-items:center;justify-content:center;padding:22px;border-radius:14px;border:2px dashed color-mix(in srgb,#7c5cf6 45%,var(--line));background:color-mix(in srgb,#7c5cf6 5%,var(--surface));cursor:pointer;text-align:center}
+.ms-drop:hover{background:color-mix(in srgb,#7c5cf6 10%,var(--surface))}
+.ms-drop.has{border-style:solid;border-color:color-mix(in srgb,#16a34a 50%,var(--line));background:color-mix(in srgb,#16a34a 6%,var(--surface))}
+.ms-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ms-drop u{margin-left:8px;color:var(--ink2)}
+.ms-cvtext pre{max-height:220px;overflow:auto;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent);font:12px/1.5 var(--mono);white-space:pre-wrap}
+.ms-cvtext summary{cursor:pointer;font-size:13px;color:var(--ink2)}
+.ms-apps{padding:16px;border-radius:16px;border:1px solid var(--hair);background:var(--surface)}
+.ms-apps h3{margin:0 0 10px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.ms-apps h3 small{margin-left:6px;font-weight:600;letter-spacing:0;text-transform:none}
+.ms-apps ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ms-apps li{padding:10px 12px;border-radius:12px;border:1px solid var(--hair)}
+.ms-app1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ms-app1 .grow{flex:1}
+.ms-app1 .btn{padding:5px 12px;font-size:12.5px}
+.ms-letter{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ms-letter pre,.ms-letterbox{margin:0;width:100%;white-space:pre-wrap;font:13px/1.55 var(--ui);padding:12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent);max-height:320px;overflow:auto}

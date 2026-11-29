@@ -76,7 +76,7 @@ You can act on the user's WorkLine account with tools: list and run their workfl
 ${memory}
 Today is ${today}.`;
 
-export function createAgent({ store, flows, providers, defaultProvider, dailyLimit, aiKey, aiBase, nvidiaKey, nvidiaBase }) {
+export function createAgent({ store, flows, providers, defaultProvider, dailyLimit, aiKey, aiBase, nvidiaKey, nvidiaBase, brevo = {} }) {
   /* ---- the tools ---- */
   const asItems = list => (Array.isArray(list) && list.length ? list : [{}]).slice(0, 200).map(j => ({ json: j && typeof j === 'object' && !Array.isArray(j) ? j : { value: j } }));
   const outOf = got => (got.pending ? { status: 'still running', runId: got.runId, note: 'It takes longer than a minute; its result will be in the workflow’s run history.' }
@@ -395,19 +395,70 @@ export function createAgent({ store, flows, providers, defaultProvider, dailyLim
     { name: 'ask_user', description: 'Stops and asks the user something you can’t decide or find out yourself (a choice, a missing detail). The mission waits for the answer.',
       input_schema: { type: 'object', properties: { question: { type: 'string' } }, required: ['question'] } },
   ];
-  const SAFE = new Set(['update_plan', 'finish_step', 'list_workflows', 'find_nodes', 'list_credentials', 'list_files', 'read_file', 'recall', 'remember', 'list_agents']);
+  /* Applying for jobs (a mission with the user's resume): find jobs on public job boards, send an application
+     by email where the job gives an address (the resume attached, from the server's Brevo sender, replies to
+     the user), or get one ready for a job site that needs its own form (letter + link, for the user to send). */
+  MISSION_TOOLS.push(
+    { name: 'find_jobs', description: 'Searches public job boards (Remotive: remote jobs; Arbeitnow: Europe and remote) for jobs matching the words. Returns title, company, location, link, an application email when the posting gives one, and a short description.',
+      input_schema: { type: 'object', properties: { query: { type: 'string', description: 'The role or skills, e.g. "react developer".' }, location: { type: 'string', description: 'Optional: a place, or “remote”.' }, limit: { type: 'number' } }, required: ['query'] } },
+    { name: 'send_application', description: 'Applies to a job by email: sends your cover letter to the employer’s address (from find_jobs, or one in the posting) with the user’s resume attached, replying to the user. Only for jobs that ask for applications by email. The user approves each one first.',
+      input_schema: { type: 'object', properties: { to: { type: 'string' }, job_title: { type: 'string' }, company: { type: 'string' }, job_url: { type: 'string' }, subject: { type: 'string' }, letter: { type: 'string', description: 'The cover letter, plain text, from the resume only.' } }, required: ['to', 'job_title', 'company', 'letter'] } },
+    { name: 'prepare_application', description: 'For a job that is applied for on its own site (a form): saves the application ready for the user — the job, its link, your tailored cover letter and the answers to likely questions — so they can submit it in a minute. It shows under Applications.',
+      input_schema: { type: 'object', properties: { job_title: { type: 'string' }, company: { type: 'string' }, job_url: { type: 'string' }, letter: { type: 'string' }, notes: { type: 'string', description: 'Fit, and answers to likely form questions.' } }, required: ['job_title', 'company', 'job_url', 'letter'] } },
+  );
+  const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const emailIn = t => (String(t || '').match(/[\w.+-]+@[\w-]+\.[\w.-]{2,}/g) || []).find(e => !/example\.|noreply|no-reply|@sentry|\.(png|jpe?g|gif)$/i.test(e)) || '';
+  async function findJobs({ query, location, limit } = {}) {
+    const q = String(query || '').trim(), words = q.toLowerCase().split(/\W+/).filter(w => w.length > 1), where = String(location || '').toLowerCase().trim();
+    if (!q) throw new Error('Say what kind of job to look for.');
+    const got = [];
+    const get = async url => { const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'WorkLine job search' }, signal: AbortSignal.timeout(20_000) }); if (!r.ok) throw new Error(`${new URL(url).host} answered ${r.status}`); return r.json(); };
+    const errs = [];
+    await Promise.all([
+      get(`https://remotive.com/api/remote-jobs?search=${encodeURIComponent(q)}&limit=50`).then(b => { for (const j of b.jobs || []) got.push({ title: j.title, company: j.company_name, location: j.candidate_required_location || 'Remote', url: j.url, source: 'Remotive', text: strip(j.description) }); }, e => errs.push(e.message)),
+      get('https://www.arbeitnow.com/api/job-board-api').then(b => { for (const j of b.data || []) got.push({ title: j.title, company: j.company_name, location: `${j.location || ''}${j.remote ? ' (remote)' : ''}`.trim(), url: j.url, source: 'Arbeitnow', text: strip(j.description) }); }, e => errs.push(e.message)),
+    ]);
+    const fits = got.filter(j => {
+      const hay = `${j.title} ${j.text}`.toLowerCase();
+      if (words.length && !words.some(w => hay.includes(w))) return false;
+      if (where && where !== 'remote' && !String(j.location).toLowerCase().includes(where)) return false;
+      if (where === 'remote' && !/remote|anywhere|worldwide/i.test(`${j.location} ${j.source === 'Remotive' ? 'remote' : ''}`)) return false;
+      return true;
+    }).sort((a, b) => words.filter(w => b.title.toLowerCase().includes(w)).length - words.filter(w => a.title.toLowerCase().includes(w)).length);
+    const seen = new Set();
+    const out = fits.filter(j => !seen.has(j.url) && seen.add(j.url)).slice(0, Math.min(25, Math.max(1, Number(limit) || 15)))
+      .map(j => ({ title: j.title, company: j.company, location: j.location, url: j.url, source: j.source, apply_email: emailIn(j.text), about: j.text.slice(0, 700) }));
+    if (!out.length && errs.length) throw new Error(`The job boards didn’t answer (${errs.join('; ')}).`);
+    return { found: out.length, jobs: out };
+  }
+  const isEmail = v => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(String(v || '').trim());
+  const person = v => { const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(String(v)); return m ? { name: m[1] || undefined, email: m[2] } : { email: String(v).trim() }; };
+  async function sendApplication(x, c) {
+    const key = String(brevo.apiKey || '').trim(), from = String(brevo.from || '').trim();
+    if (!key || !from) throw new Error('Sending email isn’t set up on this server (BREVO_API_KEY and BREVO_FROM). Use prepare_application instead, so the user can send it.');
+    if (!isEmail(c.to)) throw new Error('That isn’t an email address. Only apply by email when the posting gives one; else use prepare_application.');
+    const me = x.profile || {};
+    const body = { sender: person(from), to: [{ email: String(c.to).trim() }], ...(isEmail(me.email) ? { replyTo: { email: me.email, ...(me.name ? { name: me.name } : {}) } } : {}),
+      subject: String(c.subject || `Application: ${c.job_title} — ${me.name || ''}`).slice(0, 200), textContent: `${String(c.letter).slice(0, 8000)}${me.name ? `\n\n${me.name}` : ''}${me.email ? `\n${me.email}` : ''}${me.phone ? `\n${me.phone}` : ''}`,
+      ...(x.resume?.data ? { attachment: [{ name: x.resume.name || 'resume.pdf', content: x.resume.data }] } : {}) };
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(30_000) });
+    if (!r.ok) throw new Error(`Brevo didn’t send it (${r.status}): ${(await r.text().catch(() => '')).slice(0, 200)}`);
+    return { sent: true };
+  }
+  const recordApp = (x, a) => { (x.applications ||= []).push({ at: Date.now(), ...a }); if (x.applications.length > 200) x.applications.shift(); };
+  const SAFE = new Set(['find_jobs', 'prepare_application', 'update_plan', 'finish_step', 'list_workflows', 'find_nodes', 'list_credentials', 'list_files', 'read_file', 'recall', 'remember', 'list_agents']);
   // Does this tool need the user's yes first?
   const needsYes = (m, c) => {
     if (c.name === 'ask_user') return 'question';
     if (m.approve === 'never' || SAFE.has(c.name)) return null;
     if (m.approve === 'all') return 'approve';
-    if (c.name === 'run_workflow' || c.name === 'forget') return 'approve';
+    if (c.name === 'run_workflow' || c.name === 'forget' || c.name === 'send_application') return 'approve';
     if (c.name === 'run_node') { const cat = CATALOG[c.input?.type]; return cat && (cat.credential || /^(core\.http|web\.|app\.)/.test(c.input?.type || '')) ? 'approve' : null; }
     return null;
   };
   const missionsOf = uid => flows.agent.missions(uid);
   const runningMissions = new Map(); // id → AbortController
-  const pub = x => { const { messages, queue, ...rest } = x; return rest; };
+  const pub = x => { const { messages, queue, resume, ...rest } = x; return { ...rest, ...(resume ? { resume: { name: resume.name, chars: (resume.text || '').length, attached: !!resume.data } } : {}) }; };
   const logIt = (x, ev) => { x.log.push({ t: Date.now(), ...ev }); if (x.log.length > LOG_MAX) x.log.splice(0, x.log.length - LOG_MAX); x.updated = Date.now(); };
   const MISSION_SYSTEM = (x, uid, today) => {
     const team = (x.team || []).map(id => flows.agent.getAgent(uid, id)).filter(Boolean);
@@ -424,6 +475,12 @@ How to work:
 5. When you can’t decide something or a detail is missing, ask_user. Some tools wait for the user’s yes first: that’s expected; just call them.
 6. remember what will matter next time (decisions, preferences, where things are).
 7. When the goal is reached, answer with a short summary of what you did and what came of it (no question at the end).
+${x.resume?.text ? `
+Applying for jobs: you work for ${x.profile?.name || 'the user'}${x.profile?.email ? ` (${x.profile.email})` : ''}${x.profile?.prefs ? `; what they want: ${x.profile.prefs}` : ''}. Their resume is below. Find jobs (find_jobs), keep only real fits for this resume, and for each: write a short, specific cover letter (120–200 words) using only facts from the resume — never invent experience, degrees or numbers. Where the posting gives an application email, apply with send_application (the resume is attached for you; the user approves each). Otherwise use prepare_application with the link, the letter and answers to likely questions, so the user can submit it on the site. Never apply to the same job twice. Don't send anywhere a posting says not to email.
+<resume>
+${x.resume.text.slice(0, 20_000)}
+</resume>
+` : ''}
 ${x.runs?.length ? `\nThis mission runs on a schedule; the last run ended: ${String(x.runs[x.runs.length - 1].result || '').slice(0, 600)}\n` : ''}${memoryNote(uid, null)}
 Today is ${today}.`;
   };
@@ -461,6 +518,20 @@ Today is ${today}.`;
       const next = x.plan.find(s2 => s2.status === 'todo'); if (next && !x.plan.some(s2 => s2.status === 'doing')) next.status = 'doing';
       logIt(x, { type: 'step', step: Number(c.input.step), title: st.title, status: st.status });
       return { ok: true, result: { note: 'Ticked off.', left: x.plan.filter(s2 => s2.status === 'todo' || s2.status === 'doing').length } };
+    }
+    if (c.name === 'find_jobs') { try { return { ok: true, result: await findJobs(c.input) }; } catch (e) { return { ok: false, result: e.message }; } }
+    if (c.name === 'send_application') {
+      const i = c.input || {};
+      if ((x.applications || []).some(a => a.status === 'sent' && a.to === String(i.to).trim() && a.job === i.job_title)) return { ok: false, result: 'Already applied to that one.' };
+      try { await sendApplication(x, i); } catch (e) { return { ok: false, result: e.message }; }
+      recordApp(x, { status: 'sent', job: String(i.job_title).slice(0, 160), company: String(i.company || '').slice(0, 120), url: String(i.job_url || '').slice(0, 500), to: String(i.to).trim(), letter: String(i.letter).slice(0, 8000) });
+      logIt(x, { type: 'applied', text: `${i.job_title} at ${i.company}` });
+      return { ok: true, result: { sent: true, note: 'Sent with the resume attached. Recorded under Applications.' } };
+    }
+    if (c.name === 'prepare_application') {
+      const i = c.input || {};
+      recordApp(x, { status: 'ready', job: String(i.job_title).slice(0, 160), company: String(i.company || '').slice(0, 120), url: String(i.job_url || '').slice(0, 500), letter: String(i.letter || '').slice(0, 8000), notes: String(i.notes || '').slice(0, 3000) });
+      return { ok: true, result: { saved: true, note: 'Ready for the user under Applications.' } };
     }
     const allowed = [...TOOLS, ...MISSION_TOOLS];
     return useTool(uid, c.name, c.input, allowed, null, { mission: x.id, signal });
@@ -558,7 +629,10 @@ Today is ${today}.`;
       const x = { id: `ms_${randomBytes(5).toString('hex')}`, goal, title: String(b.title || goal.split('\n')[0]).slice(0, 80), userName: req.user.name || '',
         team: (Array.isArray(b.team) ? b.team : []).map(String).filter(id => flows.agent.getAgent(req.user.id, id)).slice(0, 8),
         approve: ['all', 'risky', 'never'].includes(b.approve) ? b.approve : 'risky', schedule: ['hour', 'day', 'week'].includes(b.schedule) ? b.schedule : null,
-        provider: providers.some(p => p.id === b.provider) ? b.provider : '', created: now, updated: now, log: [], runs: [] };
+        provider: providers.some(p => p.id === b.provider) ? b.provider : '', created: now, updated: now, log: [], runs: [],
+        // Applying for jobs: the resume (its text for the AI, the file to attach) and who it's for.
+        ...(b.resume && typeof b.resume === 'object' && (b.resume.text || b.resume.data) ? { resume: { name: String(b.resume.name || 'resume.pdf').slice(0, 120), type: String(b.resume.type || '').slice(0, 100), text: String(b.resume.text || '').slice(0, 30_000), ...(typeof b.resume.data === 'string' && b.resume.data.length < 5_000_000 ? { data: b.resume.data } : {}) } } : {}),
+        ...(b.profile && typeof b.profile === 'object' ? { profile: { name: String(b.profile.name || '').slice(0, 80), email: isEmail(b.profile.email) ? String(b.profile.email).trim() : '', phone: String(b.profile.phone || '').slice(0, 40), prefs: String(b.profile.prefs || '').slice(0, 600) } } : {}) };
       mine[x.id] = x;
       startFresh(req.user.id, x);
       res.status(201).json({ mission: pub(x) });
