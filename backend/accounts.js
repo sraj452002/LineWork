@@ -19,14 +19,19 @@ const msg = (res, status, error, message, extra = {}) => res.status(status).json
 /* Accounts the server makes when it starts, if they aren't there yet (DEFAULT_USERS):
    "ada@example.com:first password, grace@example.com:second password". An account that's already
    there is left alone, so a password changed in the app stays changed. Returns the emails it made. */
-export async function ensureUsers(store, spec = '') {
+export async function ensureUsers(store, spec = '', { syncPassword = false } = {}) {
   const { s } = store, made = [];
   for (const entry of String(spec).split(',').map(e => e.trim()).filter(Boolean)) {
     const i = entry.indexOf(':');
     const email = entry.slice(0, i).trim().toLowerCase(), password = entry.slice(i + 1);
     if (i < 1 || !EMAIL.test(email)) throw new Error(`DEFAULT_USERS: "${entry.slice(0, 40)}" isn't email:password.`);
     if (password.length < 8) throw new Error(`DEFAULT_USERS: the password for ${email} needs at least 8 characters.`);
-    if (s.userByEmail.get(email)) continue;
+    const had = s.userByEmail.get(email);
+    if (had) {
+      // syncPassword (OWNER_PASSWORD): when the environment's password changed, the account takes the new one.
+      if (syncPassword && !(await checkPassword(password, had.pass))) { s.setPass.run(await hashPassword(password), had.id); made.push(`${email} (new password)`); }
+      continue;
+    }
     s.addUser.run(newId(), email, email.split('@')[0], await hashPassword(password), Date.now(), 1);
     made.push(email);
   }
