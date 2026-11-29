@@ -142,7 +142,7 @@ function Picker({ flows, sel, runs, onPick }) {
   );
 }
 
-export default function RunHub({ files, q = '', onOpen, onUpdate, menuHidden, onToggleMenu }) {
+export default function RunHub({ files, q = '', onOpen, onUpdate, menuHidden, onToggleMenu, controls = null }) {
   const { toast } = useUI();
   const flows = useMemo(() => files.filter(isFlow).filter(f => !q.trim() || (f.title || '').toLowerCase().includes(q.trim().toLowerCase()))
     .sort((a, b) => (b.updated || 0) - (a.updated || 0)), [files, q]);
@@ -268,7 +268,7 @@ export default function RunHub({ files, q = '', onOpen, onUpdate, menuHidden, on
 
   if (!flows.length) return (
     <div className="rs">
-      <div className="rs-bar">{menuBtn}<h2 className="rs-h">Run</h2></div>
+      <div className="rs-bar">{controls}{menuBtn}<h2 className="rs-h">Run</h2></div>
       <div className="nofiles">
         <svg className="nofiles-art" viewBox="0 0 160 110" aria-hidden="true"><rect x="18" y="34" width="34" height="34" rx="9" /><rect x="64" y="34" width="34" height="34" rx="9" /><rect x="110" y="34" width="34" height="34" rx="9" /><path d="M52 51h12M98 51h12" /><path d="M31 44v14l11-7z" /></svg>
         <div>{q.trim() ? <>No workflows match “{q.trim()}”.</> : <>No workflows yet. Make one from <b>Tools</b> or <b>Templates</b>, or switch any file to the Workflow view: it shows up here, ready to run.</>}</div>
@@ -296,7 +296,7 @@ export default function RunHub({ files, q = '', onOpen, onUpdate, menuHidden, on
   return (
     <div className="rs ws">
       <div className="rs-bar rs-tb">
-        {menuBtn}
+        {controls}{menuBtn}
         <i className="rs-sep" aria-hidden="true" />
         <Picker flows={flows} sel={sel} runs={runs} onPick={id => { setSelId(id); setTab(null); }} />
         <span className="rs-grow" />

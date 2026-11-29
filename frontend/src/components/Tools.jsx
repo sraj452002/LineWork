@@ -8,6 +8,8 @@ import { emptyFlow, newNode } from '../lib/flows.js';
 import { importFlow } from '../lib/flowio.js';
 import { readZip, zipSummary } from '../lib/zipimport.js';
 import { STARTERS } from '../lib/starters.js';
+import { HowToDialog } from './HowTo.jsx';
+import { toolHowto } from '../lib/howto.js';
 import { useUI } from './ui.jsx';
 import ReverseDialog from './ReverseDialog.jsx';
 
@@ -33,11 +35,13 @@ const ICON = {
   auto: 'M3 9h6v6H3zM15 3.5h6v6h-6zM15 14.5h6v6h-6zM9 12h3l1.5-5.5H15M12 12l1.5 5.5H15',
   zip: 'M6 3h9l4 4v14H6zM15 3v4h4M10 3v2h2v2h-2v2h2v2h-2v3h2v3h-2z',
   rev: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4M12 8v4l3 2',
+  course: 'M3 5h18v11H3zM9 20h6M12 16v4M10 8.5v4l3.5-2z',
 };
 
 export default function Tools({ q = '', onCreate, onGenerate, busy }) {
   const { ask, toast } = useUI();
-  const csvRef = useRef(null), sqlRef = useRef(null), flowRef = useRef(null), zipRef = useRef(null);
+  const csvRef = useRef(null), sqlRef = useRef(null), flowRef = useRef(null), zipRef = useRef(null), courseRef = useRef(null);
+  const [how, setHow] = useState(null);
   const importWorkflow = async f => {
     if (!f) return;
     if (/\.zip$/i.test(f.name)) { importZip(f); return; }
@@ -149,6 +153,15 @@ export default function Tools({ q = '', onCreate, onGenerate, busy }) {
   };
 
 
+  const importCourse = async f => {
+    if (!f) return;
+    try {
+      const { readCourse } = await import('../lib/course.js');
+      const { storyNote, storyDetails } = await import('./CourseStudio.jsx');
+      const { imported, ...c } = await readCourse(f);
+      onCreate(blank(c.title || 'Imported course', { view: 'course', course: imported ? { ...c, importNote: storyNote(imported), importDetails: storyDetails(imported) } : c }));
+    } catch (e) { toast(e.message || 'That course couldn’t be opened.'); }
+  };
   // Tools grouped by what you're making. `view` is where the new file opens.
   const GROUPS = [
     { id: 'diagrams', name: 'Diagrams', k: 'arch', note: 'Draw how a system works: its services, the steps of a process, the calls between parts, or anything freehand.', list: [
@@ -181,6 +194,10 @@ export default function Tools({ q = '', onCreate, onGenerate, busy }) {
       ...STARTERS.map(t => ({ k: 'auto', view: 'App', name: t.name, note: t.note, act: () => onCreate(t.make()) })),
       { k: 'auto', view: 'Workflow', name: 'Import a workflow', note: 'Open a .json workflow: Workline’s or n8n’s', act: () => flowRef.current?.click() },
       { k: 'zip', view: 'Files', name: 'Import a .zip', note: 'Workflows, sheets, SQL, docs and code from a zip, each made into a file', act: () => zipRef.current?.click() },
+    ] },
+    { id: 'courses', name: 'Courses', k: 'course', note: 'Interactive e-learning: slides, layers, triggers and quizzes; publish as a web page or SCORM.', list: [
+      { k: 'course', view: 'Course', name: 'Blank course', note: 'One title slide, ready for your own', act: async () => { const { newCourse } = await import('../lib/course.js'); onCreate(blank('Course', { view: 'course', course: newCourse('Course') })); } },
+      { k: 'course', view: 'Course', name: 'Import a course', note: 'A Storyline .story or zip, a SCORM zip, a course file or page', act: () => courseRef.current?.click() },
     ] },
     { id: 'reverse', name: 'Reverse engineer', k: 'rev', note: 'Take something apart and see how it works: you get a report, diagrams and, for data and workflows, a workflow too.', list: [
       { k: 'rev', view: 'Doc', name: 'Reverse engineer code', note: 'A project .zip, files or pasted code: stack, routes, data model and how the files connect', act: () => setRev('code') },
@@ -218,15 +235,20 @@ export default function Tools({ q = '', onCreate, onGenerate, busy }) {
           </header>
           <div className="tools-grid">
             {g.list.map(t => (
-              <button key={t.name} className={'tool-card t-' + t.k} onClick={t.act}>
-                <i className="tool-ico"><Icon k={t.k} /></i>
-                <span><b>{t.name}</b><small>{t.note}</small></span>
-                <em className="tool-view">{t.view}</em>
-              </button>
+              <div key={t.name} className={'tool-card t-' + t.k}>
+                <button className="tool-go" onClick={t.act} aria-label={t.name}>
+                  <i className="tool-ico"><Icon k={t.k} /></i>
+                  <span><b>{t.name}</b><small>{t.note}</small></span>
+                  <em className="tool-view">{t.view}</em>
+                </button>
+                {toolHowto(t.name) && <button className="tool-how" onClick={() => setHow(t.name)} aria-label={`How to use ${t.name}`}>How to use</button>}
+              </div>
             ))}
           </div>
         </section>
       ))}
+      {how && <HowToDialog tool={how} onClose={() => setHow(null)} />}
+      <input ref={courseRef} type="file" accept=".story,.zip,.json,.html,.htm" hidden aria-label="Course to import" onChange={e => { importCourse(e.target.files[0]); e.target.value = ''; }} />
       {!matching.length && <div className="nofiles">No tools match “{q.trim()}”.</div>}
       {rev && <ReverseDialog initial={rev} onClose={() => setRev(null)} onMake={m => {
         onCreate(blank(m.title, { doc: m.doc, diagrams: m.diagrams, view: m.view || 'doc', ...(m.flow ? { flow: m.flow } : {}) }));

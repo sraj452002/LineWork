@@ -4,7 +4,7 @@ import { LANG, NO_AI, copyFor, sampleP } from '../lib/ai.js';
 import { ago, rid } from '../lib/utils.js';
 import { setSheets } from '../lib/sheet.js';
 import { THEMES, setTheme, themePref } from '../lib/theme.js';
-import { BrandMark, useUI } from './ui.jsx';
+import { BrandMark, ThemeButton, useUI } from './ui.jsx';
 import { StorageMeter } from './ServerDialogs.jsx';
 import Tools from './Tools.jsx';
 import CourseStudio from './CourseStudio.jsx';
@@ -15,6 +15,7 @@ import Live from './Live.jsx';
 // Run brings the node icons and app logos: loaded when it's opened.
 const RunHub = lazy(() => import('./RunHub.jsx'));
 import Assistant from './Assistant.jsx';
+import { HowToButton, HowToDialog } from './HowTo.jsx';
 
 const IC = {
   ai: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
@@ -38,6 +39,7 @@ const IC = {
   shield: 'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9 12l2 2 4-4',
   caret: 'M7 10l5 5 5-5',
   sort: 'M8 5v14M5 16l3 3 3-3M14 7h6M14 12h4M14 17h2',
+  back: 'M14 6l-6 6 6 6',
   panel: 'M4 5h16v14H4zM9.5 5v14M15 10l-2 2 2 2',
   live: 'M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8',
   help: 'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',
@@ -135,6 +137,30 @@ export default function Home({ files, folders, setFolders, account, saveState, s
   const [menuOff, setMenuOff] = useState(() => { try { return localStorage.getItem('linework:menu') === 'hidden'; } catch (e) { return false; } });
   const sideHidden = view === 'run' ? runMenuHidden : menuOff;
   const toggleMenu = () => view === 'run' ? toggleRunMenu() : setMenuOff(h => { try { localStorage.setItem('linework:menu', h ? 'shown' : 'hidden'); } catch (e) { /* only a convenience */ } return !h; });
+  // Back: the places visited here (All files, Tools, Run…), most recent last.
+  const [past, setPast] = useState([]);
+  const [howto, setHowto] = useState(null);
+  const howtoTopic = ['archive', 'tools', 'apps', 'courses', 'live', 'run', 'templates', 'assistant'].includes(view) ? view : 'all';
+  const prevView = useRef(view), goingBack = useRef(false);
+  useEffect(() => {
+    if (prevView.current === view) return;
+    if (!goingBack.current) setPast(p => [...p, prevView.current].slice(-30));
+    goingBack.current = false; prevView.current = view;
+  }, [view]);
+  const goBack = () => { if (!past.length) return; goingBack.current = true; setView(past[past.length - 1]); setPast(p => p.slice(0, -1)); };
+  // On every page: back, the menu panel, and light / dark.
+  const controls = (withMenu = true) => (
+    <span className="pg-ctl" role="group" aria-label="Page controls">
+      <button className="pg-btn" onClick={goBack} disabled={!past.length} aria-label="Go back" title="Back to the last page (Alt ←)"><Ico d={IC.back} size={17} /></button>
+      {withMenu && <button className="pg-btn" onClick={toggleMenu} aria-pressed={!sideHidden} aria-label="Toggle the menu panel" title={sideHidden ? 'Show the menu panel (\\)' : 'Hide the menu panel (\\)'}><Ico d={IC.panel} size={17} /></button>}
+      <ThemeButton className="pg-btn" />
+      <HowToButton onClick={() => setHowto(howtoTopic)} label="How to use this page" />
+    </span>
+  );
+  useEffect(() => {
+    const k = e => { if (e.altKey && e.key === 'ArrowLeft' && !e.target.closest?.('input,textarea,[contenteditable="true"]')) { e.preventDefault(); goBack(); } };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  });
   const [sort, setSort] = useState({ key: 'updated', dir: -1 });
   const [busy, setBusy] = useState(false);
   const ctl = useRef(null);
@@ -364,10 +390,11 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
         </div>
       </aside>
 
+      {howto && <HowToDialog topic={howto} onClose={() => setHowto(null)} />}
       <main className={'main' + (view === 'assistant' ? ' main-as' : '') + (view === 'run' ? ' main-run' : '')}>
-        {view === 'assistant' ? <Assistant user={account} onOpenFile={onOpen} onShowMenu={sideHidden ? toggleMenu : null} /> : <div className="main-in">
+        {view === 'assistant' ? <Assistant user={account} onOpenFile={onOpen} controls={controls()} /> : <div className="main-in">
           <header className="topbar">
-            {sideHidden && view !== 'run' && <button className="side-show" onClick={toggleMenu} aria-label="Show the menu panel" title="Show the menu panel (\)"><Ico d={IC.panel} size={17} /></button>}
+            {view !== 'run' && controls()}
             <div className="tabs" role="tablist" aria-label="Filter files" hidden={view === 'tools' || view === 'templates' || view === 'apps' || view === 'run' || view === 'live' || view === 'courses'}>
               {[['all', 'All'], ['recent', 'Recents']].map(([k, l]) => (
                 <button key={k} role="tab" aria-selected={tab === k} className="tab-btn" onClick={() => setTab(k)}>{l}</button>
@@ -382,7 +409,7 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
             <AccountMenu account={account} who={who} initial={initial} saveState={saveState} storage={storage} onAccount={onAccount} onSignOut={onSignOut} />
           </header>
 
-          {view === 'run' ? <Suspense fallback={<p className="muted">Loading…</p>}><RunHub files={files} q={q} onOpen={onOpen} onUpdate={onUpdate} menuHidden={runMenuHidden} onToggleMenu={toggleRunMenu} /></Suspense> : view === 'apps' ? <Apps files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} /> : view === 'courses' ? <CourseStudio files={files} q={q} onCreate={onCreate} onOpen={onOpen} /> : view === 'live' ? <Live files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} onApps={() => setView('apps')} /> : view === 'templates' ? <Templates q={q} onCreate={onCreate} /> : view === 'tools' ? <Tools q={q} busy={busy} onCreate={onCreate} onGenerate={generate} /> : (<>
+          {view === 'run' ? <Suspense fallback={<p className="muted">Loading…</p>}><RunHub files={files} q={q} onOpen={onOpen} onUpdate={onUpdate} menuHidden={runMenuHidden} onToggleMenu={toggleRunMenu} controls={controls(false)} /></Suspense> : view === 'apps' ? <Apps files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} /> : view === 'courses' ? <CourseStudio files={files} q={q} onCreate={onCreate} onOpen={onOpen} /> : view === 'live' ? <Live files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} onApps={() => setView('apps')} /> : view === 'templates' ? <Templates q={q} onCreate={onCreate} /> : view === 'tools' ? <Tools q={q} busy={busy} onCreate={onCreate} onGenerate={generate} /> : (<>
           {view === 'all' && !q && (
             <section className="hero" aria-label="Welcome">
               <div className="hero-art" aria-hidden="true"><i /><i /><i /><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 90 C 80 20, 160 120, 240 60 S 360 20, 400 50" /><path d="M0 60 C 90 110, 170 10, 260 70 S 350 100, 400 30" /></svg></div>
