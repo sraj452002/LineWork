@@ -124,7 +124,7 @@ function Applications({ list }) {
   );
 }
 
-function Waiting({ m, onAnswer }) {
+export function Waiting({ m, onAnswer }) {
   const [note, setNote] = useState(''), [busy, setBusy] = useState(false);
   const p = m.pending;
   const go = async body => { setBusy(true); try { await onAnswer(body); } finally { setBusy(false); setNote(''); } };

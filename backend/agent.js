@@ -687,6 +687,16 @@ Today is ${today}.`;
       delete missionsOf(req.user.id)[req.params.id]; flows.agent.touch();
       res.status(204).end();
     });
+    // What's new since a time (the phone app's notifications): runs that ended, missions that need you or ended.
+    api.get('/notifications', signedIn, async (req, res) => {
+      const since = Number(req.query.since) || Date.now() - 864e5, uid = req.user.id;
+      const titles = Object.fromEntries((await store.listFiles(uid)).map(f => [f.id, f.title]));
+      const runs = flows.agent.recentRuns(uid, 50).filter(r => r.status !== 'running' && (r.finished || r.started) > since)
+        .map(r => ({ id: `run:${r.id}`, kind: 'run', at: r.finished || r.started, ok: r.status === 'success', title: `${titles[r.fileId] || 'A workflow'} ${r.status === 'success' ? 'finished' : 'failed'}`, text: r.status === 'success' ? `Started by ${r.trigger || 'you'}` : String(r.error || 'It stopped with an error.').slice(0, 200), fileId: r.fileId, runId: r.id }));
+      const ms = Object.values(missionsOf(uid)).filter(x => (x.updated || 0) > since && ['waiting', 'done', 'failed'].includes(x.status))
+        .map(x => ({ id: `mission:${x.id}:${x.status}:${x.pending?.id || ''}`, kind: 'mission', at: x.updated, ok: x.status === 'done', title: x.status === 'waiting' ? `“${x.title}” needs you` : `“${x.title}” ${x.status === 'done' ? 'is done' : 'failed'}`, text: x.status === 'waiting' ? (x.pending?.kind === 'question' ? x.pending.question : `It wants to ${String(x.pending?.name || '').replace(/_/g, ' ')}`) : String(x.result || x.error || '').slice(0, 200), missionId: x.id }));
+      res.json({ now: Date.now(), items: [...ms, ...runs].sort((a, b) => b.at - a.at).slice(0, 40) });
+    });
     // Memory: what Nemo and the agents remember.
     api.get('/memory', signedIn, (req, res) => res.json({ memory: memOf(req.user.id).map(x => ({ ...x, agentName: x.agent ? flows.agent.getAgent(req.user.id, x.agent)?.name || '' : '' })) }));
     api.post('/memory', signedIn, async (req, res) => { try { res.status(201).json(await run.remember(req.user.id, req.body || {})); } catch (e) { res.status(400).json({ error: 'bad_request', message: e.message }); } });

@@ -55,7 +55,7 @@ const startedBy = t => ({ manual: 'you (Run)', page: 'a page visit', webhook: 'a
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 // A node's mark: its app's logo, or its line icon, on its colour.
 // What a run gave: the items of the steps nothing comes after (the workflow's ends) that ran.
-function resultOf(flow, run) {
+export function resultOf(flow, run) {
   const ends = flow.nodes.filter(n => !flow.edges.some(e => e.from === n.id) && run.nodes?.[n.id]?.status === 'success');
   return ends.map(n => ({ id: n.id, name: n.name, type: n.type, items: Object.values(run.nodes[n.id].output || {}).flat() }));
 }

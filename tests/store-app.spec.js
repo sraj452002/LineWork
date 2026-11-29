@@ -61,8 +61,8 @@ test('end users see the owner’s published workflows at /run and run them, with
     const list = await (await page.request.get('/api/store')).json();
     expect(list.apps.map(a => a.name)).toEqual(['Greeter']);
     expect(JSON.stringify(list)).not.toContain('Shout'); // nothing about the nodes
-    // The Android app opens /run, and its manifest starts there.
-    expect(JSON.parse(readFileSync('mobile/capacitor.config.json', 'utf8')).server.url).toMatch(/\/run$/);
+    // /run installs as its own app (its manifest starts there); the Android app opens the owner's /mobile.
+    expect(JSON.parse(readFileSync('mobile/capacitor.config.json', 'utf8')).server.url).toMatch(/\/mobile$/);
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/run.webmanifest');
     expect(errors).toEqual([]);
     await ctx.close(); await owner.close();

@@ -915,6 +915,8 @@ export function createFlows({ store, ai = {}, mailer, allowPrivate = false, secr
       const now = [...live.values()].filter(x => x.uid === req.user.id && x.run.fileId === req.params.fileId && x.run.status === 'running').map(x => x.run);
       res.json({ runs: [...now.map(({ id, started, status, trigger }) => ({ id, started, status, trigger })), ...list] });
     });
+    // The latest runs of every workflow, newest first (the phone app's Home and its notifications).
+    api.get('/runs', signedIn, (req, res) => res.json({ runs: recentRuns(req.user.id, Math.min(100, Number(req.query.limit) || 30)) }));
     api.get('/runs/:id', signedIn, async (req, res) => {
       const l = live.get(req.params.id);
       if (l && l.uid === req.user.id) return res.json({ run: l.run });
@@ -926,8 +928,14 @@ export function createFlows({ store, ai = {}, mailer, allowPrivate = false, secr
     });
   };
 
+  const recentRuns = (uid, limit = 30) => {
+    const now = [...live.values()].filter(x => x.uid === uid && x.run.status === 'running').map(({ run: r }) => ({ id: r.id, fileId: r.fileId, started: r.started, status: r.status, trigger: r.trigger }));
+    const done = Object.entries(m.runs[uid] || {}).flatMap(([fileId, list]) => list.map(r => ({ ...r, fileId })));
+    return [...now, ...done].filter(r => !/^ai-|^ai$/.test(r.fileId)).sort((a, b) => (b.started || 0) - (a.started || 0)).slice(0, limit);
+  };
   // For the AI assistant (agent.js): run a flow and wait for its items, read a saved flow, list credentials.
   const agent = {
+    recentRuns,
     runForItems, savedFlow, creds: uid => Object.values(credsOf(uid)).map(publicCred),
     getAgent: (uid, id) => agentsOf(uid)[id] || null, saveAgent: (uid, data) => saveAgent(uid, data),
     listAgents: uid => Object.values(agentsOf(uid)),
