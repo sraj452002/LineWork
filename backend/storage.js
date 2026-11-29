@@ -85,7 +85,7 @@ export function backendFromEnv(env, root) {
   if (env.GOOGLE_DRIVE_REFRESH_TOKEN) {
     const clientId = env.GOOGLE_DRIVE_CLIENT_ID || env.GOOGLE_CLIENT_ID, clientSecret = env.GOOGLE_DRIVE_CLIENT_SECRET || env.GOOGLE_CLIENT_SECRET;
     if (!clientId || !clientSecret) throw new Error('GOOGLE_DRIVE_REFRESH_TOKEN needs the OAuth client it came from: GOOGLE_DRIVE_CLIENT_ID and GOOGLE_DRIVE_CLIENT_SECRET.');
-    return driveBackend({ refreshToken: env.GOOGLE_DRIVE_REFRESH_TOKEN, clientId, clientSecret, folderId, folderName: env.GOOGLE_DRIVE_FOLDER_NAME || 'WorkLine data' });
+    return driveBackend({ refreshToken: env.GOOGLE_DRIVE_REFRESH_TOKEN, clientId, clientSecret, folderId, folderName: env.GOOGLE_DRIVE_FOLDER_NAME || 'Linework data' });
   }
   return env.DATA_DIR ? folderBackend(resolve(root, env.DATA_DIR)) : memoryBackend();
 }
