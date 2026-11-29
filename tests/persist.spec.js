@@ -94,7 +94,7 @@ test('Google Drive keeps the data in a folder of your Drive (a stand-in Drive)',
     const mk = () => driveBackend({ refreshToken: 'r', clientId: 'c', clientSecret: 's', tokenUrl: `${base}/token`, apiBase: `${base}/drive/v3`, uploadBase: `${base}/upload/drive/v3` });
     const d = mk();
     await roundTrip(d);
-    expect([...files.values()].some(f => f.name === 'WorkLine data' && f.mimeType.endsWith('folder'))).toBe(true);
+    expect([...files.values()].some(f => f.name === 'Linework data' && f.mimeType.endsWith('folder'))).toBe(true);
     // A store on Drive keeps its files across a restart (a new backend finds the folder and the names).
     const s1 = await openStore(d);
     s1.s.addUser.run('u_owner', 'me@example.com', 'Me', '!', Date.now(), 1);
