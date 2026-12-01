@@ -101,7 +101,7 @@ test('the Reverse engineer tool makes a file with the report, schema and workflo
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto('/');
     await page.getByRole('navigation', { name: 'Files' }).getByRole('button', { name: /^Tools/ }).click();
-    await page.getByRole('button', { name: /Reverse engineer data/ }).click();
+    await page.getByRole('button', { name: 'Reverse engineer data', exact: true }).click();
     const dlg = page.getByRole('dialog', { name: 'Reverse engineer' });
     await expect(dlg.getByRole('tab', { name: 'Data / JSON' })).toHaveAttribute('aria-selected', 'true');
     await dlg.getByLabel('Paste here').fill('[{"id": 1, "name": "Ada", "orders": [{"total": 40}]}]');

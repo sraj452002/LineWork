@@ -7,8 +7,6 @@ import { THEMES, setTheme, themePref } from '../lib/theme.js';
 import { BrandMark, ThemeButton, useUI } from './ui.jsx';
 import { StorageMeter } from './ServerDialogs.jsx';
 import Tools from './Tools.jsx';
-import CourseStudio from './CourseStudio.jsx';
-import { Thumb } from './CourseArt.jsx';
 import Templates from './Templates.jsx';
 import Apps from './Apps.jsx';
 import Live from './Live.jsx';
@@ -21,7 +19,6 @@ const IC = {
   ai: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   apps: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
-  course: 'M3 5h18v11H3zM10 8.5l4 2-4 2zM8 20h8M12 16v4',
   bookmark: 'M6 3h12v18l-6-4-6 4z',
   play: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l6-3.5z',
   tools: 'M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
@@ -113,10 +110,9 @@ const typing = e => {
   return t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
 };
 
-// What a file is, under its name in the list: what its view makes (a course, a sheet, a workflow…), else its diagrams.
+// What a file is, under its name in the list: what its view makes (a sheet, a workflow…), else its diagrams.
 const kindOf = f => {
   const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
-  if (f.view === 'course' && f.course) return `Course · ${n(f.course.scenes.reduce((a, sc) => a + sc.slides.length, 0), 'slide')}`;
   if (f.view === 'sheet' && f.sheets?.length) return `Spreadsheet · ${n(f.sheets.length, 'sheet')}`;
   if (f.view === 'flow' && f.flow) return `Workflow · ${n((f.flow.nodes || []).length, 'step')}`;
   if (f.view === 'app') return 'App';
@@ -140,7 +136,7 @@ export default function Home({ files, folders, setFolders, account, saveState, s
   // Back: the places visited here (All files, Tools, Run…), most recent last.
   const [past, setPast] = useState([]);
   const [howto, setHowto] = useState(null);
-  const howtoTopic = ['archive', 'tools', 'apps', 'courses', 'live', 'run', 'templates', 'assistant'].includes(view) ? view : 'all';
+  const howtoTopic = ['archive', 'tools', 'apps', 'live', 'run', 'templates', 'assistant'].includes(view) ? view : 'all';
   const prevView = useRef(view), goingBack = useRef(false);
   useEffect(() => {
     if (prevView.current === view) return;
@@ -287,7 +283,6 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
       else if (e.key === 't' || e.key === 'T') setView('tools');
       else if (e.key === 'p' || e.key === 'P') setView('templates');
       else if (e.key === 'r' || e.key === 'R') setView('apps');
-      else if (e.key === 'c' || e.key === 'C') setView('courses');
       else if (e.key === 'w' || e.key === 'W') setView('run');
       else if (e.key === 'l' || e.key === 'L') setView('live');
       else if (e.key === 'i' || e.key === 'I') setView('assistant');
@@ -353,9 +348,6 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
           <button className="nav" aria-current={view === 'apps' ? 'page' : undefined} onClick={() => setView('apps')}>
             <i className="nav-ic" style={{ '--tone': '#14a37f' }}><Ico d={IC.apps} /></i><span>Apps</span><kbd>R</kbd>
           </button>
-          <button className="nav" aria-current={view === 'courses' ? 'page' : undefined} onClick={() => setView('courses')}>
-            <i className="nav-ic" style={{ '--tone': '#7c5cf6' }}><Ico d={IC.course} /></i><span>Course Studio</span><kbd>C</kbd>
-          </button>
           <button className="nav" aria-current={view === 'live' ? 'page' : undefined} onClick={() => setView('live')}>
             <i className="nav-ic" style={{ '--tone': '#e5484d' }}><Ico d={IC.live} /></i><span>Live</span><kbd>L</kbd>
           </button>
@@ -395,21 +387,21 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
         {view === 'assistant' ? <Assistant user={account} onOpenFile={onOpen} controls={controls()} /> : <div className="main-in">
           <header className="topbar">
             {view !== 'run' && controls()}
-            <div className="tabs" role="tablist" aria-label="Filter files" hidden={view === 'tools' || view === 'templates' || view === 'apps' || view === 'run' || view === 'live' || view === 'courses'}>
+            <div className="tabs" role="tablist" aria-label="Filter files" hidden={view === 'tools' || view === 'templates' || view === 'apps' || view === 'run' || view === 'live'}>
               {[['all', 'All'], ['recent', 'Recents']].map(([k, l]) => (
                 <button key={k} role="tab" aria-selected={tab === k} className="tab-btn" onClick={() => setTab(k)}>{l}</button>
               ))}
             </div>
             <label className="dsearch">
               <Ico d={IC.search} size={17} />
-              <input ref={searchRef} type="search" placeholder={view === 'courses' ? 'Search courses' : view === 'tools' ? 'Search tools' : view === 'templates' ? 'Search templates' : view === 'apps' ? 'Search apps' : view === 'live' ? 'Search what’s live' : view === 'run' ? 'Search workflows' : 'Search'} aria-label={view === 'courses' ? 'Search courses' : view === 'tools' ? 'Search tools' : view === 'templates' ? 'Search templates' : view === 'apps' ? 'Search apps' : view === 'live' ? 'Search what’s live' : view === 'run' ? 'Search workflows' : 'Search files'} value={q}
+              <input ref={searchRef} type="search" placeholder={view === 'tools' ? 'Search tools' : view === 'templates' ? 'Search templates' : view === 'apps' ? 'Search apps' : view === 'live' ? 'Search what’s live' : view === 'run' ? 'Search workflows' : 'Search'} aria-label={view === 'tools' ? 'Search tools' : view === 'templates' ? 'Search templates' : view === 'apps' ? 'Search apps' : view === 'live' ? 'Search what’s live' : view === 'run' ? 'Search workflows' : 'Search files'} value={q}
                 onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { setQ(''); e.currentTarget.blur(); } }} />
               <kbd>/</kbd>
             </label>
             <AccountMenu account={account} who={who} initial={initial} saveState={saveState} storage={storage} onAccount={onAccount} onSignOut={onSignOut} />
           </header>
 
-          {view === 'run' ? <Suspense fallback={<p className="muted">Loading…</p>}><RunHub files={files} q={q} onOpen={onOpen} onUpdate={onUpdate} menuHidden={runMenuHidden} onToggleMenu={toggleRunMenu} controls={controls(false)} /></Suspense> : view === 'apps' ? <Apps files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} /> : view === 'courses' ? <CourseStudio files={files} q={q} onCreate={onCreate} onOpen={onOpen} /> : view === 'live' ? <Live files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} onApps={() => setView('apps')} /> : view === 'templates' ? <Templates q={q} onCreate={onCreate} /> : view === 'tools' ? <Tools q={q} busy={busy} onCreate={onCreate} onGenerate={generate} /> : (<>
+          {view === 'run' ? <Suspense fallback={<p className="muted">Loading…</p>}><RunHub files={files} q={q} onOpen={onOpen} onUpdate={onUpdate} menuHidden={runMenuHidden} onToggleMenu={toggleRunMenu} controls={controls(false)} /></Suspense> : view === 'apps' ? <Apps files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} /> : view === 'live' ? <Live files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} onApps={() => setView('apps')} /> : view === 'templates' ? <Templates q={q} onCreate={onCreate} /> : view === 'tools' ? <Tools q={q} busy={busy} onCreate={onCreate} onGenerate={generate} /> : (<>
           {view === 'all' && !q && (
             <section className="hero" aria-label="Welcome">
               <div className="hero-art" aria-hidden="true"><i /><i /><i /><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 90 C 80 20, 160 120, 240 60 S 360 20, 400 50" /><path d="M0 60 C 90 110, 170 10, 260 70 S 350 100, 400 30" /></svg></div>
@@ -456,9 +448,7 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
                   <tr key={f.id} tabIndex={0} style={{ '--i': Math.min(i, 12) }} onClick={() => onOpen(f.id)}
                     onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); onOpen(f.id); } }}>
                     <td className="c-name"><span className="f-cell">
-                      {f.view === 'course' && f.course?.scenes?.[0]?.slides?.[0]
-                        ? <span className="f-thumb f-course" aria-hidden="true"><Thumb slide={f.course.scenes[0].slides[0]} course={f.course} /></span>
-                        : <span className="f-thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: fileThumb(f, theme) || '' }} />}
+                      <span className="f-thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: fileThumb(f, theme) || '' }} />
                       <span className="f-name">{f.title || 'Untitled'}<small>{kindOf(f)}</small></span>
                     </span></td>
                     <td className="c-loc">{folderName(f.folder) || <span className="dash-mark">—</span>}</td>

@@ -17,7 +17,7 @@ const Editor = lazy(() => import('./Editor.jsx'));
      Home   what needs you (missions waiting for a yes or an answer), and the latest runs with their results
      Run    every workflow: run it (with its form), watch it, see the result and the history
      Nemo   chat with Nemo, Missions and Memory
-     Files  your docs, sheets, diagrams, courses and code, opened in their tool
+     Files  your docs, sheets, diagrams and code, opened in their tool
    New things (a run that ended, a mission that needs you) pop up as phone notifications once they're on. */
 
 const P = {
@@ -35,8 +35,8 @@ const P = {
 };
 const Ico = ({ d, size = 20, fill }) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill={fill ? 'currentColor' : 'none'} stroke={fill ? 'none' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
-const KIND = { doc: ['Doc', 'blue'], sheet: ['Sheet', 'green'], canvas: ['Diagram', 'violet'], both: ['Doc', 'blue'], course: ['Course', 'amber'], code: ['Code', 'slate'], db: ['Database', 'teal'], flow: ['Workflow', 'rose'], app: ['App', 'sky'] };
-const kindOf = f => (f.flow ? 'flow' : f.course ? 'course' : f.sheets ? 'sheet' : f.code ? 'code' : f.view || 'doc');
+const KIND = { doc: ['Doc', 'blue'], sheet: ['Sheet', 'green'], canvas: ['Diagram', 'violet'], both: ['Doc', 'blue'], code: ['Code', 'slate'], db: ['Database', 'teal'], flow: ['Workflow', 'rose'], app: ['App', 'sky'] };
+const kindOf = f => (f.flow ? 'flow' : f.sheets ? 'sheet' : f.code ? 'code' : f.view || 'doc');
 
 export default function MobileOwner({ session, onSignOut }) {
   const { ask, toast } = useUI();
@@ -210,7 +210,7 @@ function FilesTab({ files, onOpen }) {
   const kinds = [...new Set(list.map(kindOf))];
   const needle = q.trim().toLowerCase();
   const shown = list.filter(f => (kind === 'all' || kindOf(f) === kind) && (!needle || String(f.title || '').toLowerCase().includes(needle)));
-  if (!list.length) return <Empty text="No files yet. Docs, sheets, diagrams, courses and code you make on WorkLine show up here." />;
+  if (!list.length) return <Empty text="No files yet. Docs, sheets, diagrams and code you make on WorkLine show up here." />;
   return (<>
     <label className="m-search"><Ico d={P.search} size={18} /><input type="search" placeholder="Search files" aria-label="Search files" value={q} onChange={e => setQ(e.target.value)} /></label>
     {kinds.length > 1 && <div className="mo-chips" role="tablist" aria-label="Kind">
