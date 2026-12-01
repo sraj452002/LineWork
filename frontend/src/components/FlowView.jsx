@@ -293,6 +293,15 @@ export default function FlowView({ file, update, visible, saveState = 'Saved', o
     return into.length ? into.every(e => status(e.from)) : nodeDef(byId.get(id)?.type || '').trigger;
   };
   const calm = useMemo(() => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  /* The input dot of a node being fed glows each time a bead hits it. The beads loop on the edge SVG's own
+     clock (every 1.2s), so the glow's CSS animation starts at the same point of that loop: its phase is
+     taken once, when the feeding starts, from the SVG's current time. */
+  const edgesSvg = useRef(null), hitPhase = useRef(new Map());
+  const hitDelay = (id, fed) => {
+    if (!fed) { hitPhase.current.delete(id); return undefined; }
+    if (!hitPhase.current.has(id)) hitPhase.current.set(id, -((edgesSvg.current?.getCurrentTime?.() || 0) % BEAD_LOOP));
+    return `${hitPhase.current.get(id)}s`;
+  };
   const toggleActive = () => {
     change(f => { f.active = !f.active; });
     toast(flow.active ? 'Inactive: its webhooks and schedules are off' : 'Active: its webhooks and schedules start it now');
@@ -480,7 +489,7 @@ ${more}`;
           style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${22 * view.k}px ${22 * view.k}px` }}>
           <div className="fv-bg" />
           <div className="fv-layer" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
-            <svg className="fv-edges" width="1" height="1">
+            <svg className="fv-edges" width="1" height="1" ref={edgesSvg}>
               {(() => {
                 const geo = edges.map(e => {
                   const a = byId.get(e.from), b = byId.get(e.to);
@@ -517,7 +526,7 @@ ${more}`;
                     </circle>
                     {feeding && !calm && BEADS.map((b, i) => (
                       <circle key={i} className="fv-bead" r={b.r} opacity={b.o}>
-                        <animateMotion dur="1.2s" begin={`${b.at}s`} repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .25 1"><mpath href={'#' + pid} /></animateMotion>
+                        <animateMotion dur={`${BEAD_LOOP}s`} begin={`${b.at}s`} repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .25 1"><mpath href={'#' + pid} /></animateMotion>
                       </circle>
                     ))}
                   </g>
@@ -547,7 +556,7 @@ ${more}`;
                     ? <small className="warn">Needs a credential</small>
                     : <small>{n.name !== d.label ? d.label : { Triggers: 'Trigger', 'Sales & payments': 'Sales', 'Storage & feeds': 'Data source' }[d.group] || d.group}{(n.type === 'trigger.webhook' || nodeDef(n.type).hook || nodeDef(n.type).poll) && flow.active ? (nodeDef(n.type).poll ? ' · watching' : ' · listening') : ''}</small>}</span>
                   {st && <em className="fv-st" title={st.error || ''}>{st.status === 'success' ? `✓ ${st.items}` : st.status === 'error' ? '!' : '–'}</em>}
-                  {ins.map((pt, i) => <span key={pt} className="fv-port in" data-in={pt} data-node={n.id} style={{ top: portY(ins, i, h) }} title={ins.length > 1 ? `Input ${pt}` : 'Input'}>{ins.length > 1 && <small>{pt}</small>}</span>)}
+                  {ins.map((pt, i) => { const fed = !calm && run?.status === 'running' && now && edges.some(e => e.to === n.id && (e.toPort || 'main') === pt && status(e.from)?.status === 'success'); const hd = hitDelay(`${n.id}:${pt}`, fed); return <span key={pt} className={'fv-port in' + (fed ? ' fed' : '')} data-in={pt} data-node={n.id} style={{ top: portY(ins, i, h), ...(fed ? { animationDelay: hd } : {}) }} title={ins.length > 1 ? `Input ${pt}` : 'Input'}>{ins.length > 1 && <small>{pt}</small>}</span>; })}
                   {outs.map((pt, i) => (
                     <span key={pt} className={'fv-port out' + (pt === 'false' || pt === 'error' ? ' no' : pt === 'true' ? ' yes' : '')} style={{ top: portY(outs, i, h) }} title={outs.length > 1 ? pt : 'Drag to connect'}
                       onPointerDown={e => { e.stopPropagation(); const y = p.y + portY(outs, i, h); setWire({ from: n.id, port: pt, x1: p.x + W, y1: y, x2: p.x + W, y2: y }); }}>
@@ -698,6 +707,7 @@ function Palette({ at, view, onPick, onClose }) {
 }
 
 // Data beads running along a string while the node it feeds is running: a bright head and two trailing.
+const BEAD_LOOP = 1.2; // seconds for a bead to run the string; the input dot's glow (fv-hit) keeps the same beat
 const BEADS = [{ r: 4.4, o: 1, at: 0 }, { r: 3.2, o: .55, at: .09 }, { r: 2.2, o: .3, at: .17 }];
 
 // Settings for one node, and what it produced in the last run.

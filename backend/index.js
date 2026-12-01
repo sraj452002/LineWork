@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 import { openStore } from './store.js';
 import { backendFromEnv } from './storage.js';
 import { LOCAL_USER, NVIDIA_MODELS, createApp } from './app.js';
-import { ensureUsers } from './accounts.js';
 
 // Start the Workline API. Settings come from environment variables (see .env.example).
 const root = resolve(fileURLToPath(import.meta.url), '..');
@@ -15,25 +14,16 @@ const num = (v, d) => (v === undefined || v === '' ? d : Number(v));
 const backend = backendFromEnv(env, root);
 const store = await openStore(backend, { storageLimit: 0 });
 console.log(`Data is kept in ${backend.describe()}.`);
-// One user only, you: OWNER_EMAIL and OWNER_PASSWORD make your account (and keep its password in step with
-// the environment); nobody else can sign up or in. Without them there's no sign-in at all, which is only safe
-// while nothing is kept (memory): with a database or Google Drive, anyone who opens the site sees your data.
-const owner = String(env.OWNER_EMAIL || '').trim().toLowerCase(), ownerPw = env.OWNER_PASSWORD || '';
-const single = !!(owner && ownerPw);
-if (single) for (const e of await ensureUsers(store, `${owner}:${ownerPw}`, { syncPassword: true })) console.log(`Owner account: ${e}.`);
-else if (!/memory/.test(backend.describe())) console.warn('Warning: data is kept, but OWNER_EMAIL and OWNER_PASSWORD aren’t set, so the site has no sign-in and anyone can see and change it. Set them.');
 const app = createApp(store, {
-  // With an owner: you sign in, and sign-up is off. Without: no sign-in, every request is the one built-in user.
-  noAccounts: !single,
-  allowSignup: false,
-  ...(single ? { requireVerified: false } : {}),
+  // No sign-in: every request is the one built-in user.
+  noAccounts: true,
   aiKey: env.ANTHROPIC_API_KEY || '',
   aiModel: env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
   aiBase: env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com',
   // The key alone: a pasted “Bearer …” (from an Authorization header) or quotes are taken off.
   nvidiaKey: String(env.NVIDIA_API_KEY || '').trim().replace(/^bearer\s+/i, '').replace(/^["']|["']$/g, ''),
   // Whose published apps anyone can run in the WorkLine Apps phone app (/run): the built-in user's.
-  storeOwner: env.STORE_OWNER || (single ? owner : LOCAL_USER),
+  storeOwner: env.STORE_OWNER || LOCAL_USER,
   nvidiaModel: env.NVIDIA_MODEL || NVIDIA_MODELS,
   nvidiaBase: env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1',
   aiDailyLimit: num(env.AI_DAILY_LIMIT, 0),
