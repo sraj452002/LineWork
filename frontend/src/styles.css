@@ -5477,3 +5477,23 @@ body{background:radial-gradient(1100px 620px at 8% -10%,color-mix(in srgb,var(--
 .mo-file > *{flex:1;min-height:0}
 .m-rows .mo-run + .mo-run{box-shadow:inset 0 1px 0 var(--glassLine)}
 .mo .mo-stats > *,.mo .mo-status{border-color:var(--glassLine);background:var(--glass)}
+
+/* ---- a second ring around every node: a thin arc slowly circling it (in the node's colour); the node
+   that's running gets it brighter, turning the other way faster, with ripples going out ---- */
+@property --fv-h{syntax:'<angle>';inherits:false;initial-value:0deg}
+.fv-halo{position:absolute;inset:-9px;border-radius:26px;padding:2px;pointer-events:none;opacity:.85;
+  background:conic-gradient(from var(--fv-h),transparent 0 50%,color-mix(in srgb,var(--tone,var(--c-blue)) 90%,transparent) 82%,#fff8 88%,transparent 92%),color-mix(in srgb,var(--tone,var(--c-blue)) 16%,transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:fv-halo 6s linear infinite;transition:opacity .2s}
+.fv-node.trigger .fv-halo{border-radius:44px 26px 26px 44px}
+.fv-node:hover .fv-halo,.fv-node.on .fv-halo{opacity:1;animation-duration:3s}
+.fv-node.s-success .fv-halo{--tone:var(--c-green)}
+.fv-node.s-error .fv-halo{--tone:var(--c-red,#ef4444);opacity:.9}
+.fv-node.queued .fv-halo{opacity:.25}
+.fv-node.active .fv-halo{opacity:1;padding:2.5px;animation:fv-halo-back 1.6s linear infinite,fv-ripple 1.6s ease-out infinite;
+  background:conic-gradient(from var(--fv-h),transparent 0 40%,color-mix(in srgb,var(--c-blue) 60%,transparent) 66%,#fff 78%,transparent 88%),color-mix(in srgb,var(--c-blue) 22%,transparent)}
+.fv-note .fv-halo{display:none}
+@keyframes fv-halo{to{--fv-h:360deg}}
+@keyframes fv-halo-back{from{--fv-h:360deg}to{--fv-h:0deg}}
+@keyframes fv-ripple{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c-blue) 45%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+@media (prefers-reduced-motion:reduce){.fv-halo,.fv-node.active .fv-halo{animation:none}}

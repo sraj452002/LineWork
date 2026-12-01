@@ -542,6 +542,7 @@ ${more}`;
                   style={{ left: p.x, top: p.y, width: W, height: h }}
                   onPointerDown={e => { if (e.button !== 0 || e.target.closest('.fv-port')) return; e.stopPropagation(); const c = toCanvas(e.clientX, e.clientY); setSel({ kind: 'node', id: n.id }); setSideOpen(true); setDrag({ id: n.id, x: n.x, y: n.y, ox: c.x - n.x, oy: c.y - n.y }); }}
                   onDoubleClick={() => { setSel({ kind: 'node', id: n.id }); setTab('settings'); }}>
+                  <span className="fv-halo" aria-hidden="true" />
                   <i className={badge(d)}><Mark d={d} size={28} /></i>
                   <span className="fv-name fv-label"><b>{n.name}</b>{d.credential && !d.optionalCredential && !n.credential
                     ? <small className="warn">Needs a credential</small>
