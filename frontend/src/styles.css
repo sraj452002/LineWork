@@ -5497,3 +5497,14 @@ body{background:radial-gradient(1100px 620px at 8% -10%,color-mix(in srgb,var(--
 @keyframes fv-halo-back{from{--fv-h:360deg}to{--fv-h:0deg}}
 @keyframes fv-ripple{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c-blue) 45%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
 @media (prefers-reduced-motion:reduce){.fv-halo,.fv-node.active .fv-halo{animation:none}}
+
+/* The input dot a bead is running into: it flares the moment the bead hits it, then fades, on the beads'
+   1.2s beat (FlowView sets the delay so both run on the same clock). */
+.fv-port.in.fed{z-index:2;animation:fv-hit 1.2s linear infinite}
+@keyframes fv-hit{
+  0%{background:#fff;border-color:var(--c-blue);transform:scale(1.45);box-shadow:0 0 0 4px color-mix(in srgb,var(--c-blue) 45%,transparent),0 0 18px 4px var(--c-blue)}
+  30%{background:color-mix(in srgb,var(--c-blue) 40%,var(--surface));border-color:var(--c-blue);transform:scale(1.1);box-shadow:0 0 0 8px transparent,0 0 10px 1px color-mix(in srgb,var(--c-blue) 40%,transparent)}
+  80%{background:var(--surface);border-color:color-mix(in srgb,var(--c-blue) 60%,transparent);transform:scale(1);box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}
+  96%{background:color-mix(in srgb,var(--c-blue) 30%,var(--surface));transform:scale(1.08);box-shadow:0 0 6px 1px color-mix(in srgb,var(--c-blue) 50%,transparent)}
+  100%{background:#fff;border-color:var(--c-blue);transform:scale(1.45);box-shadow:0 0 0 4px color-mix(in srgb,var(--c-blue) 45%,transparent),0 0 18px 4px var(--c-blue)}
+}
