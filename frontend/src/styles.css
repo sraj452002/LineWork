@@ -5325,10 +5325,19 @@ body,.main{background:var(--paper)}
 :root[data-theme="dark"] :is(.t-code,.t-term,.t-node,.tpl-code){--tone:#8B8BFF}
 :root[data-theme="dark"] .t-py{--tone:#FFC53D}
 :root[data-theme="dark"] .t-viz{--tone:#FF7AAB}
-.tool-ico,.tpl-starter .tpl-marks .tpl-ic,.nav .nav-ic,.nav[aria-current="page"] .nav-ic{
+.tool-ico,.tpl-starter .tpl-marks .tpl-ic{
   background:color-mix(in srgb,var(--tone,#2F6FEB) 14%,var(--surface))!important;color:var(--tone,#2F6FEB)!important;
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone,#2F6FEB) 26%,transparent)!important}
-.tool-ico svg,.tpl-starter .tpl-marks .tpl-ic svg,.nav .nav-ic svg,.nav[aria-current="page"] .nav-ic svg{stroke:currentColor!important;color:var(--tone,#2F6FEB)!important}
-.nav[aria-current="page"] .nav-ic{background:color-mix(in srgb,var(--tone,#2F6FEB) 22%,var(--surface))!important}
+.tool-ico svg,.tpl-starter .tpl-marks .tpl-ic svg{stroke:currentColor!important;color:var(--tone,#2F6FEB)!important}
 .howto-badge{background:color-mix(in srgb,var(--hi) 16%,var(--surface));color:var(--hi);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hi) 30%,transparent)}
 .tools-sec{background:var(--panel)!important;border-color:var(--line)}
+
+/* Side menu, Eraser-like: plain grey line icons (no coloured tiles), quiet rows; the page you're on is a
+   soft grey row with the icon and text in full ink. */
+.nav{border:1px solid transparent!important;border-radius:8px;color:var(--ink2);font-weight:500;background:none}
+.nav:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
+.nav[aria-current="page"]{background:color-mix(in srgb,var(--ink) 8%,transparent)!important;border-color:transparent!important;color:var(--ink);font-weight:600}
+.nav[aria-current="page"]::before{display:none}
+.nav .nav-ic,.nav[aria-current="page"] .nav-ic{width:20px;height:20px;border-radius:0;background:none!important;box-shadow:none!important;color:inherit!important}
+.nav .nav-ic svg,.nav[aria-current="page"] .nav-ic svg{width:17px;height:17px;color:currentColor!important;stroke:currentColor!important;stroke-width:1.8}
+.nav:hover .nav-ic{transform:none}
