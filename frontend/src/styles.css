@@ -5354,3 +5354,128 @@ body,.main{background:var(--paper)}
 /* Calm headers: plain surfaces, no colour washes or blobs. */
 .hero,.apps-hero{background:var(--surface)!important;box-shadow:var(--shadow-sm)}
 .hero-art{display:none}
+
+/* =====================================================================
+   Design system v2: one quiet, dense, product-grade look across the app (in the spirit of Linear,
+   Vercel and Notion). A 4px spacing grid, 8/10/12px radii, 1px hairlines instead of shadows, clear
+   type sizes (22/15/13.5/12), 32px controls, and colour used only to point at something.
+   ===================================================================== */
+:root{--r-sm:6px;--r:8px;--r-md:10px;--r-lg:12px;--ctl:32px;--fs:13.5px;--fs-sm:12.5px;--fs-xs:11.5px}
+body{font-size:var(--fs);line-height:1.45}
+
+/* ---- buttons ---- */
+.btn{height:var(--ctl);padding:0 12px;border-radius:var(--r);font-size:13px;font-weight:550;display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--surface);box-shadow:0 1px 0 rgba(0,0,0,.03);transition:background .12s,border-color .12s,color .12s}
+.btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--ink) 22%,var(--line));background:color-mix(in srgb,var(--ink) 3%,var(--surface));transform:none;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.btn:active:not(:disabled){transform:none;background:color-mix(in srgb,var(--ink) 6%,var(--surface))}
+.btn.primary{background:var(--hi);border-color:var(--hi);color:var(--hiInk);font-weight:600}
+.btn.primary:hover:not(:disabled){background:color-mix(in srgb,var(--hi) 88%,#000);border-color:color-mix(in srgb,var(--hi) 88%,#000);filter:none}
+.btn.primary::after,.btn.dark::after{display:none}
+.btn:disabled{opacity:.5}
+:focus-visible{outline:2px solid color-mix(in srgb,var(--hi) 70%,transparent);outline-offset:2px}
+
+/* ---- inputs ---- */
+input[type="text"],input[type="search"],input[type="email"],input[type="password"],input[type="number"],input[type="url"],select,textarea{border-radius:var(--r)}
+.field input,.field select,.field textarea,.mbox input:not([type="checkbox"]):not([type="radio"]),.mbox select,.mbox textarea{border:1px solid var(--line);background:var(--surface);transition:border-color .12s,box-shadow .12s}
+.field input:focus,.field select:focus,.field textarea:focus,.mbox input:focus,.mbox select:focus,.mbox textarea:focus{outline:none;border-color:var(--hi);box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 18%,transparent)}
+
+/* ---- the frame: sidebar, top bar, page ---- */
+.side{background:var(--panel);border-right:1px solid var(--line)}
+.side-top{font-size:14px;font-weight:650;letter-spacing:-.01em}
+.nav{height:32px;padding:0 10px;font-size:13.5px}
+.side-foot{padding:12px}
+.new-btn{height:36px;border-radius:var(--r);font-size:13.5px;font-weight:600;background:var(--hi);color:var(--hiInk);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.new-btn:hover{background:color-mix(in srgb,var(--hi) 88%,#000)}
+.new-btn small{opacity:.7;font-weight:500}
+.main{background:var(--paper)}
+.main-in{max-width:1180px;margin:0 auto;padding:16px 32px 48px}
+.topbar{height:48px;margin:0 0 20px;gap:10px;align-items:center}
+.pg-ctl{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:2px;gap:0;box-shadow:none}
+.pg-btn{width:28px;height:28px;border-radius:var(--r-sm)}
+.pg-btn:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.dsearch{height:var(--ctl);border-radius:var(--r);border:1px solid var(--line);background:var(--surface);box-shadow:none;min-width:260px}
+.dsearch:focus-within{border-color:var(--hi);box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 16%,transparent)}
+.dsearch kbd{font-size:11px;border-radius:4px}
+.tabs{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:2px;gap:2px}
+.tab-btn{height:26px;padding:0 10px;border-radius:var(--r-sm);font-size:13px;font-weight:550;color:var(--ink2)}
+.tab-btn[aria-selected="true"]{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);box-shadow:none}
+.avatar-btn{width:32px;height:32px;font-size:13px;font-weight:650;background:var(--hi);color:var(--hiInk);box-shadow:none}
+
+/* ---- page headings ---- */
+.hero{display:block;min-height:0;margin:4px 0 20px;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;animation:none}
+.hero-text h1{margin:0;font-size:22px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.hero-text p{margin:4px 0 0;font-size:13.5px;color:var(--ink2)}
+.list-title,.tpl-head h2,.apps-hero h2,.lv-head h2{font-size:15px;font-weight:650;letter-spacing:-.01em}
+
+/* ---- quick actions on Home: compact, icon left ---- */
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 28px}
+.action{display:flex;flex-direction:row;align-items:center;gap:12px;min-height:0;padding:14px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface)!important;
+  box-shadow:none;text-align:left;font-size:13.5px;font-weight:600;transition:border-color .12s,background .12s}
+.action:hover{transform:none!important;box-shadow:none!important;border-color:color-mix(in srgb,var(--ink) 20%,var(--line))!important;background:color-mix(in srgb,var(--ink) 2%,var(--surface))!important}
+.action .a-dash{display:none}
+.action .a-ico{flex:none;width:36px;height:36px;margin:0;border-radius:var(--r);background:color-mix(in srgb,var(--tone) 12%,var(--surface))!important;color:var(--tone)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 22%,transparent)!important}
+.action .a-ico svg{color:var(--tone)!important;stroke:var(--tone)!important}
+.action:hover .a-ico{animation:none;transform:none}
+.action .a-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.action .a-txt b{font-weight:600;font-size:13.5px;color:var(--ink)}
+.action .a-txt small{font-weight:400;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1000px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- the files table ---- */
+.ftable{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);border-collapse:separate;border-spacing:0;overflow:hidden}
+.ftable th{height:36px;font-size:11.5px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--ink2);background:var(--panel);border-bottom:1px solid var(--line)}
+.ftable td{height:44px;border-bottom:1px solid var(--hair)}
+.ftable tbody tr:last-child td{border-bottom:0}
+.ftable tbody tr:hover td{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.f-name{font-weight:550}
+.f-name small{font-weight:400;color:var(--ink2)}
+.nofiles{border:1px dashed var(--line)!important;border-radius:var(--r-md);background:none!important;color:var(--ink2);padding:40px 20px}
+
+/* ---- Tools: plain sections, even cards ---- */
+.tools-sec{padding:0!important;border:0!important;background:none!important;margin:0 0 28px}
+.tools-sec > header{gap:10px;margin:0 0 12px}
+.tools-sec > header .tool-ico{width:28px;height:28px;border-radius:var(--r-sm)}
+.tools-sec > header .tool-ico svg{width:16px;height:16px}
+.tools-sec > header h2{font-size:15px;font-weight:650}
+.tools-sec > header p{font-size:12.5px}
+.tools-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:12px!important}
+.tool-card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);box-shadow:none!important;transition:border-color .12s,background .12s}
+.tool-card:hover{transform:none!important;border-color:color-mix(in srgb,var(--ink) 20%,var(--line));background:color-mix(in srgb,var(--ink) 1.5%,var(--surface))}
+.tool-go{display:flex;align-items:flex-start;gap:12px;padding:14px 14px 8px;border:0;background:none;text-align:left;cursor:pointer;width:100%}
+.tool-go .tool-ico{width:36px;height:36px;border-radius:var(--r)}
+.tool-go .tool-ico svg{width:18px;height:18px}
+.tool-go span{padding-right:0!important;gap:2px!important}
+.tool-go b{font-size:13.5px;font-weight:600}
+.tool-go small{font-size:12.5px;color:var(--ink2);line-height:1.4}
+.tool-card .tool-view{position:static!important;align-self:flex-start;margin-top:6px;padding:1px 7px;border-radius:999px;font:500 11px var(--ui);font-style:normal;color:var(--ink2);background:color-mix(in srgb,var(--ink) 5%,transparent);border:0}
+.tool-how{margin:0 14px 12px 62px!important;padding:0!important;border:0!important;background:none!important;color:var(--ink2);font:500 12px var(--ui);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink2) 40%,transparent);text-underline-offset:3px}
+.tool-how:hover{color:var(--hi)}
+.tcat{height:30px;border-radius:999px;font-size:12.5px}
+
+/* ---- Templates, Apps, Live: the same cards ---- */
+.tpl-starter,.tpl-card{border:1px solid var(--line)!important;border-radius:var(--r-md)!important;background:var(--surface)!important;box-shadow:none!important;transition:border-color .12s}
+.tpl-starter:hover,.tpl-card:hover{transform:none!important;box-shadow:none!important;border-color:color-mix(in srgb,var(--ink) 20%,var(--line))!important}
+.tpl-starter .tpl-marks .tpl-ic{width:36px;height:36px;border-radius:var(--r)}
+.apps-hero{border:1px solid var(--line)!important;border-radius:var(--r-md)!important}
+
+/* ---- menus, dialogs, popovers ---- */
+.menu{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);box-shadow:0 12px 32px -12px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.06);padding:4px}
+.menu button{border-radius:var(--r-sm);font-size:13px}
+.mbox{border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 24px 64px -20px rgba(0,0,0,.4)}
+.acct-pop{border:1px solid var(--line);border-radius:var(--r-md);box-shadow:0 12px 32px -12px rgba(0,0,0,.25)}
+
+/* ---- editor top bars ---- */
+.ebar,.fv-bar{border-bottom:1px solid var(--line)}
+/* the file's kind, as a tinted tile, in the list */
+.f-kind{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:var(--r);--tone:#2F6FEB;background:color-mix(in srgb,var(--tone) 12%,var(--surface));color:var(--tone);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 20%,transparent)}
+.f-kind.k-flow{--tone:#E8730C}.f-kind.k-sheet,.f-kind.k-doc{--tone:#12A16B}.f-kind.k-db{--tone:#0EA5E9}.f-kind.k-code{--tone:#2F6FEB}.f-kind.k-app{--tone:#0E9AA7}.f-kind.k-diagram{--tone:#2F6FEB}
+.f-cell{display:flex;align-items:center;gap:12px}
+/* tool cards: the view and "How to use" on one line at the bottom */
+.tool-card{padding-bottom:0}
+.tool-go{padding-bottom:12px}
+.tool-how{position:absolute;right:14px;bottom:12px;margin:0!important}
+.tool-go{flex:1;align-items:stretch}
+.tool-go .tool-ico{align-self:flex-start}
+.tool-go span{flex:1}
+.tool-card .tool-view{margin-top:auto!important;position:relative;top:6px}
+.tool-go span small{margin-bottom:8px}

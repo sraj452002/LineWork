@@ -224,8 +224,7 @@ export default function Tools({ q = '', onCreate, onGenerate, busy }) {
               <div key={t.name} className={'tool-card t-' + t.k}>
                 <button className="tool-go" onClick={t.act} aria-label={t.name}>
                   <i className="tool-ico"><Icon k={t.k} /></i>
-                  <span><b>{t.name}</b><small>{t.note}</small></span>
-                  <em className="tool-view">{t.view}</em>
+                  <span><b>{t.name}</b><small>{t.note}</small><em className="tool-view">{t.view}</em></span>
                 </button>
                 {toolHowto(t.name) && <button className="tool-how" onClick={() => setHow(t.name)} aria-label={`How to use ${t.name}`}>How to use</button>}
               </div>
