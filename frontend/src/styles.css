@@ -5518,3 +5518,12 @@ input[type="text"],input[type="search"],input[type="email"],input[type="password
 .new-btn,.btn.primary,.avatar-btn{color:var(--hiInk)!important}
 .new-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.25)}
 .new-btn small{color:inherit;opacity:.72}
+/* Main buttons, neutral (Vercel / Linear style): near-black with white text in light, white with
+   near-black text in dark. No brand colour on buttons. */
+:root{--hi:#18181B;--hiInk:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hi:#EDEDEF;--hiInk:#111113}}
+:root[data-theme="dark"]{--hi:#EDEDEF;--hiInk:#111113}
+.new-btn{background:var(--hi)!important;color:var(--hiInk)!important;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.new-btn:hover,.btn.primary:hover:not(:disabled){background:color-mix(in srgb,var(--hi) 86%,var(--paper))!important;border-color:color-mix(in srgb,var(--hi) 86%,var(--paper))!important}
+.avatar-btn{background:color-mix(in srgb,var(--ink) 12%,var(--surface))!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+:focus-visible{outline-color:color-mix(in srgb,#2F6FEB 70%,transparent)}
