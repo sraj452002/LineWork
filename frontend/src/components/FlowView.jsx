@@ -469,7 +469,7 @@ ${more}`;
           <Ico d="M14 10a4 4 0 1 0-1.2 2.8L20 20M17 17l2-2" size={15} />Credentials
         </button>
         <span className="fv-runwrap">
-          <button ref={runBtn} className="btn primary fv-run" disabled={busy || !server} onClick={() => askRun()}>{busy ? <><i className="spin" />Running</> : <><Ico d={ICON.play} size={13} />Run workflow</>}</button>
+          <button ref={runBtn} className="btn primary fv-run icon-only" disabled={busy || !server} onClick={() => askRun()} aria-label={busy ? 'Running' : 'Run workflow'} title={busy ? 'Running…' : 'Run workflow'}>{busy ? <i className="spin" /> : <Ico d={ICON.play} size={15} />}</button>
           <button className="btn primary fv-runmore" disabled={busy || !server} aria-label="More ways to run" title="More ways to run"
             onClick={e => popup(e.currentTarget, [{ label: 'Run with input…', act: () => setRunAsk({ startId: firstOf(), mode: 'form' }) }, { label: 'Run without input', act: () => go() }])}>▾</button>
         </span>

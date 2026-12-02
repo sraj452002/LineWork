@@ -5546,3 +5546,4 @@ input[type="text"],input[type="search"],input[type="email"],input[type="password
 .fv-runwrap{display:inline-flex}
 .fv-runwrap .fv-run{border-top-right-radius:0!important;border-bottom-right-radius:0!important}
 .fv-runwrap .fv-runmore{border-top-left-radius:0!important;border-bottom-left-radius:0!important;border-left-width:0!important;padding:0 9px;font-size:11px}
+.fv-run.icon-only{width:34px;padding:0!important;justify-content:center}
