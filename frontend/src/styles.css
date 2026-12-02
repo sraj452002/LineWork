@@ -5296,3 +5296,39 @@ body{font-family:var(--ui);font-feature-settings:"cv11","ss01","ss03";letter-spa
 h1,h2,h3,.fv-name b{letter-spacing:-.015em}
 /* Flat, calm backgrounds (no colour washes), like Eraser. */
 body,.main{background:var(--paper)}
+
+/* Icon tiles, Eraser-like: a soft tint of the item's colour with the icon drawn in that colour (no heavy
+   gradient), the same on tool cards, section heads, templates and the side menu; one palette in light and dark. */
+.t-arch,.t-ai{--tone:#2F6FEB}.t-flow,.t-seq{--tone:#0E9AA7}.t-board{--tone:#E8730C}.t-erd,.t-sql,.t-live{--tone:#0EA5E9}
+.t-doc{--tone:#12A16B}.t-sheet,.t-csv{--tone:#12A16B}.t-auto,.t-zip{--tone:#8B5CF6}.t-rev{--tone:#E5484D}
+.t-code,.t-term,.t-node{--tone:#5B5BF0}.t-py{--tone:#D99A00}.t-viz{--tone:#E0457B}
+.tpl-diagrams{--tone:#2F6FEB}.tpl-docs{--tone:#12A16B}.tpl-sheets{--tone:#12A16B}.tpl-databases{--tone:#0EA5E9}.tpl-code{--tone:#5B5BF0}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) :is(.t-arch,.t-ai,.tpl-diagrams){--tone:#5B9BFF}
+  :root:not([data-theme="light"]) :is(.t-flow,.t-seq){--tone:#35C9D4}
+  :root:not([data-theme="light"]) .t-board{--tone:#FF9F43}
+  :root:not([data-theme="light"]) :is(.t-erd,.t-sql,.t-live,.tpl-databases){--tone:#38BDF8}
+  :root:not([data-theme="light"]) :is(.t-doc,.t-sheet,.t-csv,.tpl-docs,.tpl-sheets){--tone:#3DD68C}
+  :root:not([data-theme="light"]) :is(.t-auto,.t-zip){--tone:#A98BFF}
+  :root:not([data-theme="light"]) .t-rev{--tone:#FF6B6B}
+  :root:not([data-theme="light"]) :is(.t-code,.t-term,.t-node,.tpl-code){--tone:#8B8BFF}
+  :root:not([data-theme="light"]) .t-py{--tone:#FFC53D}
+  :root:not([data-theme="light"]) .t-viz{--tone:#FF7AAB}
+}
+:root[data-theme="dark"] :is(.t-arch,.t-ai,.tpl-diagrams){--tone:#5B9BFF}
+:root[data-theme="dark"] :is(.t-flow,.t-seq){--tone:#35C9D4}
+:root[data-theme="dark"] .t-board{--tone:#FF9F43}
+:root[data-theme="dark"] :is(.t-erd,.t-sql,.t-live,.tpl-databases){--tone:#38BDF8}
+:root[data-theme="dark"] :is(.t-doc,.t-sheet,.t-csv,.tpl-docs,.tpl-sheets){--tone:#3DD68C}
+:root[data-theme="dark"] :is(.t-auto,.t-zip){--tone:#A98BFF}
+:root[data-theme="dark"] .t-rev{--tone:#FF6B6B}
+:root[data-theme="dark"] :is(.t-code,.t-term,.t-node,.tpl-code){--tone:#8B8BFF}
+:root[data-theme="dark"] .t-py{--tone:#FFC53D}
+:root[data-theme="dark"] .t-viz{--tone:#FF7AAB}
+.tool-ico,.tpl-starter .tpl-marks .tpl-ic,.nav .nav-ic,.nav[aria-current="page"] .nav-ic{
+  background:color-mix(in srgb,var(--tone,#2F6FEB) 14%,var(--surface))!important;color:var(--tone,#2F6FEB)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone,#2F6FEB) 26%,transparent)!important}
+.tool-ico svg,.tpl-starter .tpl-marks .tpl-ic svg,.nav .nav-ic svg,.nav[aria-current="page"] .nav-ic svg{stroke:currentColor!important;color:var(--tone,#2F6FEB)!important}
+.nav[aria-current="page"] .nav-ic{background:color-mix(in srgb,var(--tone,#2F6FEB) 22%,var(--surface))!important}
+.howto-badge{background:color-mix(in srgb,var(--hi) 16%,var(--surface));color:var(--hi);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hi) 30%,transparent)}
+.tools-sec{background:var(--panel)!important;border-color:var(--line)}
