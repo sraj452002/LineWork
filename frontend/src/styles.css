@@ -5512,3 +5512,9 @@ input[type="text"],input[type="search"],input[type="email"],input[type="password
   .side-nav{flex-direction:row;gap:2px}
   .nav{flex:none;width:auto}
 }
+/* Dark theme: a deep blue with white text for the main buttons (a pale blue with dark text looked washed out). */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hi:#2F6FEB;--hiInk:#FFFFFF}}
+:root[data-theme="dark"]{--hi:#2F6FEB;--hiInk:#FFFFFF}
+.new-btn,.btn.primary,.avatar-btn{color:var(--hiInk)!important}
+.new-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.25)}
+.new-btn small{color:inherit;opacity:.72}
