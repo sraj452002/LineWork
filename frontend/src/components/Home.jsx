@@ -1,14 +1,11 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { TEMPLATES, TYPES, dg, newFile, thumb } from '../lib/engines.js';
+import { TEMPLATES, TYPES, dg, newFile } from '../lib/engines.js';
 import { LANG, NO_AI, copyFor, sampleP } from '../lib/ai.js';
 import { ago, rid } from '../lib/utils.js';
-import { setSheets } from '../lib/sheet.js';
 import { THEMES, setTheme, themePref } from '../lib/theme.js';
 import { BrandMark, ThemeButton, useUI } from './ui.jsx';
 import { StorageMeter } from './ServerDialogs.jsx';
 import Tools from './Tools.jsx';
-import CourseStudio from './CourseStudio.jsx';
-import { Thumb } from './CourseArt.jsx';
 import Templates from './Templates.jsx';
 import Apps from './Apps.jsx';
 import Live from './Live.jsx';
@@ -21,7 +18,6 @@ const IC = {
   ai: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   apps: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
-  course: 'M3 5h18v11H3zM10 8.5l4 2-4 2zM8 20h8M12 16v4',
   bookmark: 'M6 3h12v18l-6-4-6 4z',
   play: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l6-3.5z',
   tools: 'M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
@@ -99,24 +95,25 @@ const COLS = [
   { key: 'diagrams', label: 'Diagrams', cls: 'c-num' },
 ];
 const WEEK = 7 * 864e5;
-// A small preview of a file's first diagram, cached until the file or the theme changes.
-const thumbs = new Map();
-function fileThumb(f, theme) {
-  const d = f.diagrams.find(x => (x.code && x.code.trim()) || (x.shapes && x.shapes.length));
-  const key = f.id + ':' + f.updated + ':' + theme;
-  if (!thumbs.has(key)) { try { setSheets(f.sheets); thumbs.set(key, d ? thumb(d) : ''); } catch (e) { thumbs.set(key, ''); } }
-  return thumbs.get(key);
-}
-
 const typing = e => {
   const t = e.target;
   return t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
 };
 
-// What a file is, under its name in the list: what its view makes (a course, a sheet, a workflow…), else its diagrams.
+// What a file is, under its name in the list: what its view makes (a sheet, a workflow…), else its diagrams.
+// Each file's kind, for its icon in the list (a tinted tile in the kind's colour).
+const fileKind = f => (f.view === 'flow' && f.flow ? 'flow' : f.view === 'sheet' ? 'sheet' : f.view === 'app' ? 'app' : f.view === 'db' ? 'db' : f.view === 'code' || (f.code?.files?.length && f.view === 'code') ? 'code' : f.view === 'doc' || f.view === 'both' ? 'doc' : 'diagram');
+const KIND_IC = {
+  flow: 'M5 6h4v4H5zM15 14h4v4h-4zM9 8h3a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2',
+  sheet: 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14',
+  app: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  db: 'M12 4c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14',
+  doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+  diagram: 'M4 5h6v5H4zM14 14h6v5h-6zM7 10v3a2 2 0 0 0 2 2h5',
+};
 const kindOf = f => {
   const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
-  if (f.view === 'course' && f.course) return `Course · ${n(f.course.scenes.reduce((a, sc) => a + sc.slides.length, 0), 'slide')}`;
   if (f.view === 'sheet' && f.sheets?.length) return `Spreadsheet · ${n(f.sheets.length, 'sheet')}`;
   if (f.view === 'flow' && f.flow) return `Workflow · ${n((f.flow.nodes || []).length, 'step')}`;
   if (f.view === 'app') return 'App';
@@ -126,7 +123,7 @@ const kindOf = f => {
   return d + (f.code?.files?.length ? `${d ? ' · ' : ''}${n(f.code.files.length, 'code file')}` : '');
 };
 export default function Home({ files, folders, setFolders, account, saveState, storage, onOpen, onCreate, onUpdate, onRename, onDuplicate, onDelete, onSignOut, onGuide, serverProps = () => ({}), onAccount }) {
-  const { popup, ask, toast, theme } = useUI();
+  const { popup, ask, toast } = useUI();
   const [q, setQ] = useState('');
   const [view, setView] = useState('all'); // 'all' | 'archive' | 'tools' | folder id
   const [tab, setTab] = useState('all'); // 'all' | 'recent'
@@ -140,7 +137,7 @@ export default function Home({ files, folders, setFolders, account, saveState, s
   // Back: the places visited here (All files, Tools, Run…), most recent last.
   const [past, setPast] = useState([]);
   const [howto, setHowto] = useState(null);
-  const howtoTopic = ['archive', 'tools', 'apps', 'courses', 'live', 'run', 'templates', 'assistant'].includes(view) ? view : 'all';
+  const howtoTopic = ['archive', 'tools', 'apps', 'live', 'run', 'templates', 'assistant'].includes(view) ? view : 'all';
   const prevView = useRef(view), goingBack = useRef(false);
   useEffect(() => {
     if (prevView.current === view) return;
@@ -287,7 +284,6 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
       else if (e.key === 't' || e.key === 'T') setView('tools');
       else if (e.key === 'p' || e.key === 'P') setView('templates');
       else if (e.key === 'r' || e.key === 'R') setView('apps');
-      else if (e.key === 'c' || e.key === 'C') setView('courses');
       else if (e.key === 'w' || e.key === 'W') setView('run');
       else if (e.key === 'l' || e.key === 'L') setView('live');
       else if (e.key === 'i' || e.key === 'I') setView('assistant');
@@ -353,9 +349,6 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
           <button className="nav" aria-current={view === 'apps' ? 'page' : undefined} onClick={() => setView('apps')}>
             <i className="nav-ic" style={{ '--tone': '#14a37f' }}><Ico d={IC.apps} /></i><span>Apps</span><kbd>R</kbd>
           </button>
-          <button className="nav" aria-current={view === 'courses' ? 'page' : undefined} onClick={() => setView('courses')}>
-            <i className="nav-ic" style={{ '--tone': '#7c5cf6' }}><Ico d={IC.course} /></i><span>Course Studio</span><kbd>C</kbd>
-          </button>
           <button className="nav" aria-current={view === 'live' ? 'page' : undefined} onClick={() => setView('live')}>
             <i className="nav-ic" style={{ '--tone': '#e5484d' }}><Ico d={IC.live} /></i><span>Live</span><kbd>L</kbd>
           </button>
@@ -366,7 +359,7 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
             <i className="nav-ic" style={{ '--tone': '#d99a00' }}><Ico d={IC.bookmark} /></i><span>Templates</span><kbd>P</kbd>
           </button>
           <button className="nav" aria-current={view === 'assistant' ? 'page' : undefined} onClick={() => setView('assistant')}>
-            <i className="nav-ic" style={{ '--tone': '#a855f7' }}><Ico d={IC.ai} /></i><span>Nemo AI</span><kbd>I</kbd>
+            <i className="nav-ic" style={{ '--tone': '#2F6FEB' }}><Ico d={IC.ai} /></i><span>Nemo AI</span><kbd>I</kbd>
           </button>
         </nav>
         <div className="side-sec">
@@ -395,24 +388,23 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
         {view === 'assistant' ? <Assistant user={account} onOpenFile={onOpen} controls={controls()} /> : <div className="main-in">
           <header className="topbar">
             {view !== 'run' && controls()}
-            <div className="tabs" role="tablist" aria-label="Filter files" hidden={view === 'tools' || view === 'templates' || view === 'apps' || view === 'run' || view === 'live' || view === 'courses'}>
+            <div className="tabs" role="tablist" aria-label="Filter files" hidden={view === 'tools' || view === 'templates' || view === 'apps' || view === 'run' || view === 'live'}>
               {[['all', 'All'], ['recent', 'Recents']].map(([k, l]) => (
                 <button key={k} role="tab" aria-selected={tab === k} className="tab-btn" onClick={() => setTab(k)}>{l}</button>
               ))}
             </div>
             <label className="dsearch">
               <Ico d={IC.search} size={17} />
-              <input ref={searchRef} type="search" placeholder={view === 'courses' ? 'Search courses' : view === 'tools' ? 'Search tools' : view === 'templates' ? 'Search templates' : view === 'apps' ? 'Search apps' : view === 'live' ? 'Search what’s live' : view === 'run' ? 'Search workflows' : 'Search'} aria-label={view === 'courses' ? 'Search courses' : view === 'tools' ? 'Search tools' : view === 'templates' ? 'Search templates' : view === 'apps' ? 'Search apps' : view === 'live' ? 'Search what’s live' : view === 'run' ? 'Search workflows' : 'Search files'} value={q}
+              <input ref={searchRef} type="search" placeholder={view === 'tools' ? 'Search tools' : view === 'templates' ? 'Search templates' : view === 'apps' ? 'Search apps' : view === 'live' ? 'Search what’s live' : view === 'run' ? 'Search workflows' : 'Search'} aria-label={view === 'tools' ? 'Search tools' : view === 'templates' ? 'Search templates' : view === 'apps' ? 'Search apps' : view === 'live' ? 'Search what’s live' : view === 'run' ? 'Search workflows' : 'Search files'} value={q}
                 onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { setQ(''); e.currentTarget.blur(); } }} />
               <kbd>/</kbd>
             </label>
             <AccountMenu account={account} who={who} initial={initial} saveState={saveState} storage={storage} onAccount={onAccount} onSignOut={onSignOut} />
           </header>
 
-          {view === 'run' ? <Suspense fallback={<p className="muted">Loading…</p>}><RunHub files={files} q={q} onOpen={onOpen} onUpdate={onUpdate} menuHidden={runMenuHidden} onToggleMenu={toggleRunMenu} controls={controls(false)} /></Suspense> : view === 'apps' ? <Apps files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} /> : view === 'courses' ? <CourseStudio files={files} q={q} onCreate={onCreate} onOpen={onOpen} /> : view === 'live' ? <Live files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} onApps={() => setView('apps')} /> : view === 'templates' ? <Templates q={q} onCreate={onCreate} /> : view === 'tools' ? <Tools q={q} busy={busy} onCreate={onCreate} onGenerate={generate} /> : (<>
+          {view === 'run' ? <Suspense fallback={<p className="muted">Loading…</p>}><RunHub files={files} q={q} onOpen={onOpen} onUpdate={onUpdate} menuHidden={runMenuHidden} onToggleMenu={toggleRunMenu} controls={controls(false)} /></Suspense> : view === 'apps' ? <Apps files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} /> : view === 'live' ? <Live files={files} q={q} onEdit={onOpen} onUpdate={onUpdate} onApps={() => setView('apps')} /> : view === 'templates' ? <Templates q={q} onCreate={onCreate} /> : view === 'tools' ? <Tools q={q} busy={busy} onCreate={onCreate} onGenerate={generate} /> : (<>
           {view === 'all' && !q && (
             <section className="hero" aria-label="Welcome">
-              <div className="hero-art" aria-hidden="true"><i /><i /><i /><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 90 C 80 20, 160 120, 240 60 S 360 20, 400 50" /><path d="M0 60 C 90 110, 170 10, 260 70 S 350 100, 400 30" /></svg></div>
               <div className="hero-text">
                 <h1>{hello}{named ? `, ${named}` : ''}</h1>
                 <p>{live.length ? <><b>{live.length}</b> file{live.length === 1 ? '' : 's'}{flows ? <> · <b>{flows}</b> workflow{flows === 1 ? '' : 's'}</> : null} · draw, write, calculate and automate, all in one place.</> : 'Draw, write, calculate and automate, all in one place. Start with one of these.'}</p>
@@ -421,16 +413,16 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
           )}
           <div className="actions">
             <button className="action a-blue" aria-label="Create a Blank File" title="An empty doc and canvas" onClick={() => createFrom(TEMPLATES[0])}>
-              <svg className="a-dash" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="14" /></svg><i className="a-ico"><Ico d={IC.plus} size={28} /></i><span>Create a Blank File</span>
+              <svg className="a-dash" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="14" /></svg><i className="a-ico"><Ico d={IC.plus} size={20} /></i><span className="a-txt"><b>Create a Blank File</b><small>An empty doc and canvas</small></span>
             </button>
             <button className={'action a-purple' + (busy ? ' working' : '')} aria-label={busy ? 'Generating, click to stop' : 'Generate an AI Diagram'} title="Describe a system, AI draws it" onClick={generate}>
-              <svg className="a-dash" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="14" /></svg><i className="a-ico"><Ico d={IC.sparkle} size={28} /></i><span className={busy ? 'busy' : undefined}>{busy ? 'Generating… click to stop' : 'Generate an AI Diagram'}</span>
+              <svg className="a-dash" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="14" /></svg><i className="a-ico"><Ico d={IC.sparkle} size={20} /></i><span className={'a-txt' + (busy ? ' busy' : '')}><b>{busy ? 'Generating… click to stop' : 'Generate an AI Diagram'}</b><small>Describe a system, AI draws it</small></span>
             </button>
             <button className="action a-green" aria-label="Write a Design Doc" title="A doc with sections ready to fill in" onClick={() => doc && createFrom(doc)}>
-              <svg className="a-dash" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="14" /></svg><i className="a-ico"><Ico d={IC.doc} size={28} /></i><span>Write a Design Doc</span>
+              <svg className="a-dash" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="14" /></svg><i className="a-ico"><Ico d={IC.doc} size={20} /></i><span className="a-txt"><b>Write a Design Doc</b><small>Sections ready to fill in</small></span>
             </button>
             <button className="action a-orange" aria-label="Start from a Template" title="Architecture, flows, schemas" aria-haspopup="menu" onClick={e => popup(e.currentTarget, TEMPLATES.filter(t => t.key !== 'blank' && t.key !== 'doc').map(t => ({ label: t.name, note: t.note, act: () => createFrom(t) })))}>
-              <svg className="a-dash" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="14" /></svg><i className="a-ico"><Ico d={IC.layers} size={28} /></i><span>Start from a Template</span>
+              <svg className="a-dash" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="14" /></svg><i className="a-ico"><Ico d={IC.layers} size={20} /></i><span className="a-txt"><b>Start from a Template</b><small>Architecture, flows, schemas</small></span>
             </button>
           </div>
 
@@ -456,9 +448,7 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
                   <tr key={f.id} tabIndex={0} style={{ '--i': Math.min(i, 12) }} onClick={() => onOpen(f.id)}
                     onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); onOpen(f.id); } }}>
                     <td className="c-name"><span className="f-cell">
-                      {f.view === 'course' && f.course?.scenes?.[0]?.slides?.[0]
-                        ? <span className="f-thumb f-course" aria-hidden="true"><Thumb slide={f.course.scenes[0].slides[0]} course={f.course} /></span>
-                        : <span className="f-thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: fileThumb(f, theme) || '' }} />}
+                      <span className={'f-kind k-' + fileKind(f)} aria-hidden="true"><Ico d={KIND_IC[fileKind(f)]} size={16} /></span>
                       <span className="f-name">{f.title || 'Untitled'}<small>{kindOf(f)}</small></span>
                     </span></td>
                     <td className="c-loc">{folderName(f.folder) || <span className="dash-mark">—</span>}</td>

@@ -231,11 +231,11 @@ function editData(args, p, item) {
   return { main: [], editor: [{ json: { ...card, button: p.button || 'Save & continue', heading: p.title || '' } }] };
 }
 
-/* The full Workline tool for a file (Editor “Open in: the full Workline tool”, and the Course / Doc / Sheet /
+/* The full Workline tool for a file (Editor “Open in: the full Workline tool”, and the Doc / Sheet /
    Diagram / Code / Workflow editor nodes): the run stops and the app opens the file in its own tool (the
-   Course editor for a course, the Sheet for a spreadsheet…). The app turns the file into a Workline file and,
+   Doc for a document, the Sheet for a spreadsheet…). The app turns the file into a Workline file and,
    on Save & continue, back into a file of its kind ({_edited: {tool, file}}); a Workline file is saved back. */
-export const TOOL_VIEWS = ['course', 'doc', 'sheet', 'canvas', 'code', 'flow'];
+export const TOOL_VIEWS = ['doc', 'sheet', 'canvas', 'code', 'flow'];
 const TOOL_MAX = 20 * 2 ** 20;
 const isUpload = v => v && typeof v === 'object' && typeof v.data === 'string' && typeof v.name === 'string';
 async function toolEditor(args, p, view) {
