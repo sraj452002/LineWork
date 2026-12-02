@@ -358,7 +358,7 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
             <i className="nav-ic" style={{ '--tone': '#d99a00' }}><Ico d={IC.bookmark} /></i><span>Templates</span><kbd>P</kbd>
           </button>
           <button className="nav" aria-current={view === 'assistant' ? 'page' : undefined} onClick={() => setView('assistant')}>
-            <i className="nav-ic" style={{ '--tone': '#a855f7' }}><Ico d={IC.ai} /></i><span>Nemo AI</span><kbd>I</kbd>
+            <i className="nav-ic" style={{ '--tone': '#2F6FEB' }}><Ico d={IC.ai} /></i><span>Nemo AI</span><kbd>I</kbd>
           </button>
         </nav>
         <div className="side-sec">
