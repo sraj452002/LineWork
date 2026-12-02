@@ -5536,3 +5536,14 @@ input[type="text"],input[type="search"],input[type="email"],input[type="password
 .new-btn:hover{background:color-mix(in srgb,var(--ink) 4%,var(--surface))!important;border-color:color-mix(in srgb,var(--ink) 20%,var(--line))!important}
 .side-show{width:32px;height:32px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);display:inline-grid;place-items:center;color:var(--ink2)}
 .side-show:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+/* Main buttons, quiet like New File: a soft grey fill, a hairline border, ink text, no glow or
+   gradient. Run workflow and its ▾ read as one split button. */
+.btn.primary{background:color-mix(in srgb,var(--ink) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--ink) 16%,var(--line))!important;
+  color:var(--ink)!important;box-shadow:none!important;filter:none!important;font-weight:600}
+.btn.primary:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 14%,var(--surface))!important;border-color:color-mix(in srgb,var(--ink) 24%,var(--line))!important;box-shadow:none!important}
+.btn.primary svg{color:currentColor;stroke:currentColor}
+.btn.primary:disabled{opacity:.55}
+.fv-runwrap{display:inline-flex}
+.fv-runwrap .fv-run{border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+.fv-runwrap .fv-runmore{border-top-left-radius:0!important;border-bottom-left-radius:0!important;border-left-width:0!important;padding:0 9px;font-size:11px}
+.fv-run.icon-only{width:34px;padding:0!important;justify-content:center}
