@@ -3,7 +3,7 @@ import { TEMPLATES, TYPES, dg, newFile } from '../lib/engines.js';
 import { LANG, NO_AI, copyFor, sampleP } from '../lib/ai.js';
 import { ago, rid } from '../lib/utils.js';
 import { THEMES, setTheme, themePref } from '../lib/theme.js';
-import { BrandMark, ThemeButton, useUI } from './ui.jsx';
+import { BrandMark, useUI } from './ui.jsx';
 import { StorageMeter } from './ServerDialogs.jsx';
 import Tools from './Tools.jsx';
 import Templates from './Templates.jsx';
@@ -12,7 +12,6 @@ import Live from './Live.jsx';
 // Run brings the node icons and app logos: loaded when it's opened.
 const RunHub = lazy(() => import('./RunHub.jsx'));
 import Assistant from './Assistant.jsx';
-import { HowToButton, HowToDialog } from './HowTo.jsx';
 
 const IC = {
   ai: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
@@ -136,8 +135,6 @@ export default function Home({ files, folders, setFolders, account, saveState, s
   const toggleMenu = () => view === 'run' ? toggleRunMenu() : setMenuOff(h => { try { localStorage.setItem('linework:menu', h ? 'shown' : 'hidden'); } catch (e) { /* only a convenience */ } return !h; });
   // Back: the places visited here (All files, Tools, Run…), most recent last.
   const [past, setPast] = useState([]);
-  const [howto, setHowto] = useState(null);
-  const howtoTopic = ['archive', 'tools', 'apps', 'live', 'run', 'templates', 'assistant'].includes(view) ? view : 'all';
   const prevView = useRef(view), goingBack = useRef(false);
   useEffect(() => {
     if (prevView.current === view) return;
@@ -145,15 +142,10 @@ export default function Home({ files, folders, setFolders, account, saveState, s
     goingBack.current = false; prevView.current = view;
   }, [view]);
   const goBack = () => { if (!past.length) return; goingBack.current = true; setView(past[past.length - 1]); setPast(p => p.slice(0, -1)); };
-  // On every page: back, the menu panel, and light / dark.
-  const controls = (withMenu = true) => (
-    <span className="pg-ctl" role="group" aria-label="Page controls">
-      <button className="pg-btn" onClick={goBack} disabled={!past.length} aria-label="Go back" title="Back to the last page (Alt ←)"><Ico d={IC.back} size={17} /></button>
-      {withMenu && <button className="pg-btn" onClick={toggleMenu} aria-pressed={!sideHidden} aria-label="Toggle the menu panel" title={sideHidden ? 'Show the menu panel (\\)' : 'Hide the menu panel (\\)'}><Ico d={IC.panel} size={17} /></button>}
-      <ThemeButton className="pg-btn" />
-      <HowToButton onClick={() => setHowto(howtoTopic)} label="How to use this page" />
-    </span>
-  );
+  // Only a way to bring the menu panel back while it's hidden (it hides from its own button).
+  const controls = (withMenu = true) => (withMenu && sideHidden ? (
+    <button className="pg-btn side-show" onClick={toggleMenu} aria-label="Show the menu panel" title="Show the menu panel (\\)"><Ico d={IC.panel} size={17} /></button>
+  ) : null);
   useEffect(() => {
     const k = e => { if (e.altKey && e.key === 'ArrowLeft' && !e.target.closest?.('input,textarea,[contenteditable="true"]')) { e.preventDefault(); goBack(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
@@ -383,7 +375,6 @@ Reply with ONLY a JSON object: {"title": "...", "doc": "...", "diagrams": [...]}
         </div>
       </aside>
 
-      {howto && <HowToDialog topic={howto} onClose={() => setHowto(null)} />}
       <main className={'main' + (view === 'assistant' ? ' main-as' : '') + (view === 'run' ? ' main-run' : '')}>
         {view === 'assistant' ? <Assistant user={account} onOpenFile={onOpen} controls={controls()} /> : <div className="main-in">
           <header className="topbar">
