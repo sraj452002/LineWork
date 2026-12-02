@@ -7,7 +7,7 @@
   --ink:#1D2320;--ink2:#5A645E;--line:#C3CBC4;--edge:#4A544E;
   --hi:#F2CF3A;--hiInk:#1D2320;--err:#A8322D;
   --shadow:0 1px 0 rgba(29,35,32,.05),0 10px 28px -14px rgba(29,35,32,.4);
-  --ui:"Plus Jakarta Sans","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ui:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --read:"Source Serif 4",Georgia,"Times New Roman",serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   color-scheme:light;
@@ -5249,3 +5249,50 @@ body{background:radial-gradient(1100px 620px at 8% -10%,color-mix(in srgb,var(--
   96%{background:color-mix(in srgb,var(--c-blue) 30%,var(--surface));transform:scale(1.08);box-shadow:0 0 6px 1px color-mix(in srgb,var(--c-blue) 50%,transparent)}
   100%{background:#fff;border-color:var(--c-blue);transform:scale(1.45);box-shadow:0 0 0 4px color-mix(in srgb,var(--c-blue) 45%,transparent),0 0 18px 4px var(--c-blue)}
 }
+
+/* =====================================================================
+   Eraser-like look: neutral greys (no tint) with clean Inter type, a violet accent, and clear, bright
+   colour coding (blue, green, orange, purple, red, yellow, pink, teal) for tools, nodes and diagrams.
+   Comes last, so it sets the final colours in light and dark.
+   ===================================================================== */
+:root{
+  --paper:#F7F7F8;--grid:#ECECEF;--grid2:#DEDEE3;--surface:#FFFFFF;--panel:#FAFAFB;
+  --ink:#18181B;--ink2:#6B6B76;--line:#E4E4E8;--edge:#52525B;
+  --hi:#7C5CFF;--hiInk:#FFFFFF;
+  --c-blue:#2F6FEB;--c-green:#12A16B;--c-orange:#E8730C;--c-purple:#8B5CF6;--c-teal:#0E9AA7;--c-pink:#E0457B;--err:#E5484D;
+  --hair:color-mix(in srgb,var(--line) 80%,transparent);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.18);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.05),0 20px 44px -18px rgba(0,0,0,.25);
+  --glass:color-mix(in srgb,var(--surface) 86%,transparent);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#111113;--grid:#18181B;--grid2:#222226;--surface:#1A1A1D;--panel:#151517;
+    --ink:#EDEDEF;--ink2:#A0A0AB;--line:#2C2C31;--edge:#B4B4BD;
+    --hi:#8F75FF;--hiInk:#FFFFFF;
+    --c-blue:#5B9BFF;--c-green:#3DD68C;--c-orange:#FF9F43;--c-purple:#A98BFF;--c-teal:#35C9D4;--c-pink:#FF7AAB;--err:#FF6B6B;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -12px rgba(0,0,0,.75);
+    --shadow-lg:0 2px 6px rgba(0,0,0,.45),0 24px 54px -18px rgba(0,0,0,.85);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111113;--grid:#18181B;--grid2:#222226;--surface:#1A1A1D;--panel:#151517;
+  --ink:#EDEDEF;--ink2:#A0A0AB;--line:#2C2C31;--edge:#B4B4BD;
+  --hi:#8F75FF;--hiInk:#FFFFFF;
+  --c-blue:#5B9BFF;--c-green:#3DD68C;--c-orange:#FF9F43;--c-purple:#A98BFF;--c-teal:#35C9D4;--c-pink:#FF7AAB;--err:#FF6B6B;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -12px rgba(0,0,0,.75);
+  --shadow-lg:0 2px 6px rgba(0,0,0,.45),0 24px 54px -18px rgba(0,0,0,.85);
+}
+/* The colour coding of tools, nodes and tiles. */
+.t-blue{--tone:#2F6FEB}.t-sky{--tone:#0EA5E9}.t-indigo{--tone:#5B5BF0}.t-violet{--tone:#8B5CF6}.t-purple{--tone:#8B5CF6}.t-pink{--tone:#E0457B}.t-rose{--tone:#E5484D}
+.t-orange{--tone:#E8730C}.t-amber{--tone:#D99A00}.t-green{--tone:#12A16B}.t-teal{--tone:#0E9AA7}.t-slate{--tone:#6B6B76}.t-brand{--tone:#7C5CFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .t-blue{--tone:#5B9BFF}:root:not([data-theme="light"]) .t-sky{--tone:#38BDF8}:root:not([data-theme="light"]) .t-indigo{--tone:#8B8BFF}:root:not([data-theme="light"]) .t-violet{--tone:#A98BFF}:root:not([data-theme="light"]) .t-purple{--tone:#A98BFF}:root:not([data-theme="light"]) .t-pink{--tone:#FF7AAB}:root:not([data-theme="light"]) .t-rose{--tone:#FF6B6B}:root:not([data-theme="light"]) .t-orange{--tone:#FF9F43}:root:not([data-theme="light"]) .t-amber{--tone:#FFC53D}:root:not([data-theme="light"]) .t-green{--tone:#3DD68C}:root:not([data-theme="light"]) .t-teal{--tone:#35C9D4}:root:not([data-theme="light"]) .t-slate{--tone:#A0A0AB}:root:not([data-theme="light"]) .t-brand{--tone:#8F75FF}}
+:root[data-theme="dark"] .t-blue{--tone:#5B9BFF}:root[data-theme="dark"] .t-sky{--tone:#38BDF8}:root[data-theme="dark"] .t-indigo{--tone:#8B8BFF}:root[data-theme="dark"] .t-violet{--tone:#A98BFF}:root[data-theme="dark"] .t-purple{--tone:#A98BFF}:root[data-theme="dark"] .t-pink{--tone:#FF7AAB}:root[data-theme="dark"] .t-rose{--tone:#FF6B6B}:root[data-theme="dark"] .t-orange{--tone:#FF9F43}:root[data-theme="dark"] .t-amber{--tone:#FFC53D}:root[data-theme="dark"] .t-green{--tone:#3DD68C}:root[data-theme="dark"] .t-teal{--tone:#35C9D4}:root[data-theme="dark"] .t-slate{--tone:#A0A0AB}:root[data-theme="dark"] .t-brand{--tone:#8F75FF}
+/* Type: Inter throughout, a touch tighter for headings. */
+body{font-family:var(--ui);font-feature-settings:"cv11","ss01","ss03";letter-spacing:-.006em}
+h1,h2,h3,.fv-name b{letter-spacing:-.015em}
+/* Flat, calm backgrounds (no colour washes), like Eraser. */
+body,.main{background:var(--paper)}

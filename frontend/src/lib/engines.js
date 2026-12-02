@@ -5,8 +5,8 @@ import { parseAttrs } from './erdcode.js';
 
 /* ===================== Colors ===================== */
 export const C = {}; export let PAL = [];
-const PAL_L = ['#2E62C9','#17836A','#B5601B','#7A45B8','#B8344F','#55731A'];
-const PAL_D = ['#86A9F2','#5CC8A8','#EDA266','#B996EA','#EE869C','#A9CB6A'];
+const PAL_L = ['#2F6FEB','#12A16B','#E8730C','#8B5CF6','#E5484D','#4D9A2A']; // Blue, Green, Orange, Purple, Red, Olive (Eraser-like: clear and bright)
+const PAL_D = ['#5B9BFF','#3DD68C','#FF9F43','#A98BFF','#FF6B6B','#9BD45B'];
 export function readColors(){
   const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
   Object.assign(C, {paper:g('--paper'), surface:g('--surface'), ink:g('--ink'), ink2:g('--ink2'), edge:g('--edge'), hi:g('--hi'), line:g('--line')});

@@ -103,7 +103,7 @@ export const DASH_SAMPLE = `<div id="cards"></div>
 
 // c is an index into these names (0 = ink, 1-6 = the diagram palette, 7-8 below) or a custom "#rrggbb".
 export const COLOR_NAMES = ['Ink', 'Blue', 'Green', 'Orange', 'Purple', 'Red', 'Olive', 'Yellow', 'Grey'];
-const MORE_L = ['#9A7B00', '#6B7280'], MORE_D = ['#E3C84A', '#A3A9B3'];
+const MORE_L = ['#C29A00', '#6E7681'], MORE_D = ['#FFD43B', '#9AA4B2'];
 const darkBg = () => (lum(C.paper) ?? 1) < .5;
 export const colorOf = c => typeof c === 'string' ? c
   : !c ? C.ink
