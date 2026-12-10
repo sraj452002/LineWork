@@ -26,12 +26,12 @@ test('the Tools page lists every tool, and search narrows it', async ({ page }) 
   await page.waitForLoadState('networkidle'); // the app's start-up (the server check) can redraw Home and drop an early key
   await page.keyboard.press('t');
   await expect(page.getByRole('navigation', { name: 'Files' }).getByRole('button', { name: /^Tools/ })).toHaveAttribute('aria-current', 'page');
-  for (const g of ['Diagrams', 'Databases', 'Docs & spreadsheets', 'Reverse engineer', 'Code']) await expect(page.getByRole('heading', { name: g })).toBeVisible();
+  for (const g of ['Diagrams', 'Databases', 'Docs & spreadsheets', 'Courses', 'Reverse engineer', 'Code']) await expect(page.getByRole('heading', { name: g })).toBeVisible();
   // Each tool says how to use it.
   await page.getByRole('button', { name: 'How to use Flowchart' }).click();
   await expect(page.getByRole('dialog', { name: 'How to use Flowchart' })).toContainText('Steps, decisions and loops');
   await page.getByRole('button', { name: 'Got it' }).click();
-  await expect(page.locator('.tool-card')).toHaveCount(33);
+  await expect(page.locator('.tool-card')).toHaveCount(35);
   // Each card says where it opens.
   await expect(page.locator('.tool-card').filter({ hasText: 'Open a .sql file' }).locator('.tool-view')).toHaveText('Canvas');
   // A category chip shows just that category.
@@ -40,7 +40,7 @@ test('the Tools page lists every tool, and search narrows it', async ({ page }) 
   await expect(page.locator('.tool-card')).toHaveCount(4);
   await expect(page.getByRole('heading', { name: 'Code' })).toHaveCount(0);
   await cats.getByRole('button', { name: /^All/ }).click();
-  await expect(page.locator('.tool-card')).toHaveCount(33);
+  await expect(page.locator('.tool-card')).toHaveCount(35);
   await page.getByRole('searchbox', { name: 'Search tools' }).fill('python');
   await expect(page.locator('.tool-card')).toHaveCount(1);
   await page.getByRole('searchbox', { name: 'Search tools' }).fill('zzz');
@@ -99,7 +99,7 @@ test('a workflow saved as a template appears in Templates (not in Tools) and sta
   await page.getByRole('button', { name: 'Save template' }).click();
   await page.getByRole('button', { name: 'Files' }).click();
   await nav.getByRole('button', { name: /^Tools/ }).click();
-  await expect(page.locator('.tool-card')).toHaveCount(33);
+  await expect(page.locator('.tool-card')).toHaveCount(35);
   await nav.getByRole('button', { name: /^Templates/ }).click();
   await expect(page.locator('.tpl-card')).toHaveCount(1);
   await page.getByRole('button', { name: 'Use the template My feed bot' }).click();

@@ -4,8 +4,8 @@ import { clone } from '../lib/utils.js';
 import { blankOf, exportWorkline, fromUpload } from '../lib/toolfile.js';
 
 /* The full Workline tool for a file, when a run stops at an Editor set to “the full Workline tool” or at a
-   tool editor node (Doc, Sheet, Diagram, Code, Workflow editor). The file opens in the tool it belongs
-   to, with everything the tool has (the Doc's ribbon, the Sheet's formulas…); pictures,
+   tool editor node (Course, Doc, Sheet, Diagram, Code, Workflow editor). The file opens in the tool it belongs
+   to, with everything the tool has (the Course editor's ribbon and timeline, the Sheet's formulas…); pictures,
    PDFs, audio and video are shown. Save & continue gives the file back in its own kind and the run goes on. */
 export default function ToolEditor({ card, onSave, onClose }) {
   const [file, setFile] = useState(null);
@@ -38,7 +38,7 @@ export default function ToolEditor({ card, onSave, onClose }) {
   };
   useEffect(() => { const k = e => { if (e.key === 'Escape' && !document.querySelector('.menu,.modal .mbox:not(.tl-host)')) onClose(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onClose]);
 
-  const label = { doc: 'Doc', sheet: 'Sheet', canvas: 'Diagram', code: 'Code', flow: 'Workflow', viewer: 'View' }[opened?.view] || 'Editor';
+  const label = { course: 'Course', doc: 'Doc', sheet: 'Sheet', canvas: 'Diagram', code: 'Code', flow: 'Workflow', viewer: 'View' }[opened?.view] || 'Editor';
   return (
     <div className="te" role="dialog" aria-modal="true" aria-label={`Edit ${card.name || 'the file'}`}>
       <header className="te-bar">

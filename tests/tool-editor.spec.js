@@ -5,11 +5,11 @@ import { memoryBackend } from '../backend/storage.js';
 import { createApp } from '../backend/app.js';
 
 // The tool editors: a run stops and the file opens in its own Workline tool (a CSV in the Sheet, a new
-// doc in the Doc); Save & continue goes on with the file, in its own kind.
+// course in the Course editor); Save & continue goes on with the file, in its own kind.
 
 const stop = p => { try { if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F']); else process.kill(-p.pid); } catch (e) { /* gone */ } };
 
-test('tool editor nodes: a CSV in the Sheet, a new doc in the Doc', async ({ browser }) => {
+test('tool editor nodes: a CSV in the Sheet, a new course in the Course editor', async ({ browser }) => {
   test.setTimeout(180_000);
   const app = createApp(await openStore(memoryBackend()), { noAccounts: true });
   const srv = app.listen(0);
@@ -28,10 +28,10 @@ test('tool editor nodes: a CSV in the Sheet, a new doc in the Doc', async ({ bro
       const sheet = { active: false, edges: [E('e1', 't', 'ed')], nodes: [
         { id: 't', type: 'trigger.manual', name: 'Run by hand', x: 80, y: 160, params: { fields: 'Data* (file)' } },
         { id: 'ed', type: 'ui.edit.sheet', name: 'Sheet editor', x: 380, y: 160, params: { source: 'input', title: 'Check the numbers' } }] };
-      const docf = { active: false, edges: [E('e1', 't', 'ed')], nodes: [
+      const course = { active: false, edges: [E('e1', 't', 'ed')], nodes: [
         { id: 't', type: 'trigger.manual', name: 'Run by hand', x: 80, y: 160, params: {} },
-        { id: 'ed', type: 'ui.edit.doc', name: 'Doc editor', x: 380, y: 160, params: { source: 'blank', title: 'Onboarding', button: 'Done' } }] };
-      localStorage.setItem('linework:files:v2', JSON.stringify([file('wf1', 'Sheet check', sheet, now), file('wf2', 'Make a doc', docf, now - 1000)]));
+        { id: 'ed', type: 'ui.edit.course', name: 'Course editor', x: 380, y: 160, params: { source: 'blank', title: 'Onboarding', button: 'Done' } }] };
+      localStorage.setItem('linework:files:v2', JSON.stringify([file('wf1', 'Sheet check', sheet, now), file('wf2', 'Make a course', course, now - 1000)]));
     });
     const page = await ctx.newPage();
     const errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -57,17 +57,19 @@ test('tool editor nodes: a CSV in the Sheet, a new doc in the Doc', async ({ bro
     expect(got).toMatchObject({ name: 'sales.csv', kind: 'sheet', saved: true });
     expect(Buffer.from(got.file.data, 'base64').toString()).toContain('Cake,6');
 
-    // A new doc: it opens in the Doc; Done gives a Markdown file.
+    // A new course: the Course editor with its ribbon; Done gives a .course.json.
     await page.getByRole('button', { name: 'Choose a workflow' }).click();
-    await page.getByRole('option').filter({ hasText: 'Make a doc' }).click();
-    await page.getByRole('button', { name: 'Run Make a doc' }).click();
+    await page.getByRole('option').filter({ hasText: 'Make a course' }).click();
+    await page.getByRole('button', { name: 'Run Make a course' }).click();
     const ct = page.getByRole('dialog', { name: 'Edit Onboarding' });
     await expect(ct).toBeVisible({ timeout: 20_000 });
-    await expect(ct.locator('.te-badge')).toHaveText('Doc');
+    await expect(ct.getByRole('tablist', { name: 'Ribbon' })).toBeVisible({ timeout: 15_000 });
+    await page.screenshot({ path: 'test-results/tool-editor-course.png' });
     await ct.getByRole('button', { name: 'Done' }).click();
     await expect(page.locator('.fr-say')).toContainText('All done!', { timeout: 20_000 });
-    const c = await page.evaluate(async () => { const { runs } = await (await fetch('/api/flows/wf2/runs')).json(); const { run } = await (await fetch(`/api/runs/${runs[0].id}`)).json(); return run.nodes.ed.output.main?.[0]; });
-    expect(c).toMatchObject({ name: 'Onboarding.md', kind: 'doc' });
+    const c = await page.evaluate(async () => { const { runs } = await (await fetch('/api/flows/wf2/runs')).json(); const { run } = await (await fetch('/api/runs/' + runs[0].id)).json(); return run.nodes.ed.output.main[0]; });
+    expect(c).toMatchObject({ name: 'Onboarding.course.json', kind: 'course' });
+    expect(JSON.parse(Buffer.from(c.file.data, 'base64').toString())).toMatchObject({ workline: 'course', course: { title: 'Onboarding' } });
     expect(errors).toEqual([]);
   } finally { srv.close(); stop(vite); }
 });

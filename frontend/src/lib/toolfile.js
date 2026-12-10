@@ -3,6 +3,7 @@ import { dg } from './engines.js';
 
 /* Any file as a Workline file, to open in the tool it belongs to (the Editor node's “Workline tool” mode and
    the tool editor nodes), and back to a file of its own kind after editing.
+     Course: a Storyline .story, a published Storyline or SCORM .zip, a course page (.html), a .course.json
      Sheet: .xlsx / .xlsm (back as .xlsx), .csv / .tsv (back as the same)
      Doc: .docx (back as .docx-ready Markdown .md), .md, .markdown, .txt, .html (back as .md / .txt)
      Diagram: .sql (CREATE TABLE → a database schema), .mmd / .mermaid / .puml / .d2 (diagram code)
@@ -12,7 +13,7 @@ import { dg } from './engines.js';
    A file here is the run's file object { name, type, size, data } with data in base64. */
 
 const ext = name => (/\.([a-z0-9]+)$/i.exec(name || '') || [])[1]?.toLowerCase() || '';
-const stem = name => String(name || 'File').replace(/\.[a-z0-9]+$/i, '').slice(0, 80) || 'File';
+const stem = name => String(name || 'File').replace(/(\.course)?\.[a-z0-9]+$/i, '').slice(0, 80) || 'File';
 const b64ToBytes = b64 => Uint8Array.from(atob(String(b64 || '')), c => c.charCodeAt(0));
 const bytesToB64 = bytes => { let s = ''; const u = new Uint8Array(bytes); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 const textToB64 = t => bytesToB64(new TextEncoder().encode(t));
@@ -22,10 +23,11 @@ const blank = (title, extra = {}) => { const now = Date.now(); return { id: rid(
 const TEXTISH = /^(text\/|application\/(json|xml|javascript|x-sh|sql|yaml|x-yaml|toml))/;
 const VIEW_ONLY = { image: /^image\//, pdf: /^application\/pdf$/, audio: /^audio\//, video: /^video\// };
 
-export const TOOLS = [['doc', 'Doc'], ['sheet', 'Sheet'], ['canvas', 'Diagram'], ['code', 'Code'], ['flow', 'Workflow']];
+export const TOOLS = [['course', 'Course'], ['doc', 'Doc'], ['sheet', 'Sheet'], ['canvas', 'Diagram'], ['code', 'Code'], ['flow', 'Workflow']];
 
 // A blank file of a tool (a tool editor node with nothing to open).
 export async function blankOf(view, title = 'Untitled') {
+  if (view === 'course') { const { newCourse } = await import('./course.js'); return blank(title, { view: 'course', course: newCourse(title) }); }
   if (view === 'sheet') { const { newSheet } = await import('./sheet.js'); const sh = newSheet('Sheet 1'); return blank(title, { view: 'sheet', sheets: [sh], activeSheet: sh.id }); }
   if (view === 'code') { const f = { id: rid('cf'), path: 'index.js', text: '' }; return blank(title, { view: 'code', code: { files: [f], folders: [], open: [f.id], active: f.id } }); }
   if (view === 'flow') return blank(title, { view: 'flow', flow: { active: false, nodes: [], edges: [] } });
@@ -40,6 +42,12 @@ export async function fromUpload(up, want = 'auto') {
   // Viewed only
   for (const [k, re] of Object.entries(VIEW_ONLY)) if (re.test(type) || (k === 'pdf' && x === 'pdf') || (k === 'image' && /^(png|jpe?g|gif|webp|svg|bmp)$/.test(x))) {
     return { view: 'viewer', viewOnly: k, file: null, src: `data:${type || (k === 'pdf' ? 'application/pdf' : 'application/octet-stream')};base64,${up.data}`, back: () => up };
+  }
+  // Course
+  if ((is('course') && /^(story|zip)$/.test(x)) || /\.course\.json$/i.test(name) || (want === 'course' && /^(html?|json)$/.test(x))) {
+    const { readCourse, courseFile } = await import('./course.js');
+    const { imported, ...course } = await readCourse(toFileObj(up));
+    return { view: 'course', file: blank(course.title || title, { view: 'course', course }), back: f => asUpload(`${stem(name)}.course.json`, 'application/json', courseFile(f.course)), note: imported ? 'Opened from Storyline. It goes on as a Workline course file (.course.json).' : '' };
   }
   // Sheet
   if (/^(xlsx|xlsm)$/.test(x)) {
@@ -67,7 +75,7 @@ export async function fromUpload(up, want = 'auto') {
     return { view: 'doc', file: blank(title, { view: 'doc', doc: html ? '' : text, ...(html ? { docHtml: text, docSrc: hashOf('') } : {}) }), back: f => asUpload(x === 'txt' ? name : `${stem(name)}.md`, x === 'txt' ? 'text/plain' : 'text/markdown', f.doc || '') };
   }
   const text = TEXTISH.test(type) || !/[\x00-\x08\x0E-\x1F]/.test(new TextDecoder().decode(b64ToBytes(up.data).slice(0, 2000))) ? new TextDecoder().decode(b64ToBytes(up.data)) : null;
-  if (text == null) throw new Error(`“${name}” isn’t a kind of file Workline can open (it can open Word, Excel, CSV, Markdown, workflows, diagrams, code and text, and show pictures, PDFs, audio and video).`);
+  if (text == null) throw new Error(`“${name}” isn’t a kind of file Workline can open (it can open courses, Word, Excel, CSV, Markdown, workflows, diagrams, code and text, and show pictures, PDFs, audio and video).`);
   // Workflow
   if (x === 'json' && (want === 'auto' || want === 'flow')) {
     try {
@@ -94,6 +102,7 @@ export async function fromUpload(up, want = 'auto') {
 /* A Workline file → the file the next steps get, in the kind its tool makes. */
 export async function exportWorkline(f) {
   const t = stem(f.title || 'File');
+  if (f.view === 'course' && f.course) { const { courseFile } = await import('./course.js'); return asUpload(`${t}.course.json`, 'application/json', courseFile(f.course)); }
   if (f.view === 'sheet' && f.sheets?.length) { const { writeXlsx } = await import('./xlsx.js'); const blob = await writeXlsx(f.sheets); const buf = blob instanceof Blob ? await blob.arrayBuffer() : blob; return asUpload(`${t}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', new Uint8Array(buf)); }
   if (f.view === 'flow' && f.flow) { const { exportFlow } = await import('./flowio.js'); return asUpload(`${t}.workflow.json`, 'application/json', exportFlow(f)); }
   if (f.view === 'code' && f.code?.files?.length) { const g = f.code.files.find(q => q.id === f.code.active) || f.code.files[0]; return asUpload(g.path.split('/').pop(), 'text/plain', g.text || ''); }
